@@ -1,0 +1,1 @@
+{"name":"portal-clientes-audiovisual","version":"1.0.0","type":"module","scripts":{"dev":"vite","build":"vite build"},"dependencies":{"@supabase/supabase-js":"^2.49.0","jszip":"^3.10.2","vite":"^6.0.0"}}

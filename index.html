@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#050812">
+
+    <meta name="description"
+        content="S7 Studio — Sua coleção privada de fotografias.">
+
+    <title>S7 Studio | Private Collection</title>
+
+    <link rel="icon" type="image/webp" href="/logo.webp">
+
+    <link rel="stylesheet" href="/style.css">
+
+</head>
+
+<body>
+
+    <!-- BIBLIOTECA DE ÍCONES -->
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+        style="display:none"
+        aria-hidden="true">
+
+        <symbol id="icon-user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+        </symbol>
+
+        <symbol id="icon-lock" viewBox="0 0 24 24">
+            <rect x="4" y="10" width="16" height="11" rx="2"/>
+            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        </symbol>
+
+        <symbol id="icon-folder" viewBox="0 0 24 24">
+            <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        </symbol>
+
+        <symbol id="icon-upload" viewBox="0 0 24 24">
+            <path d="M12 16V3M7 8l5-5 5 5"/>
+            <path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/>
+        </symbol>
+
+        <symbol id="icon-image" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="m21 15-5-5L5 21"/>
+        </symbol>
+
+        <symbol id="icon-logout" viewBox="0 0 24 24">
+            <path d="M10 17l5-5-5-5M15 12H3"/>
+            <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+        </symbol>
+
+        <symbol id="icon-shield" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+            <path d="m9 12 2 2 4-4"/>
+        </symbol>
+
+    </svg>
+
+    <!-- FUNDO AMBIENTE -->
+
+    <div class="ambient-light ambient-light-one"
+        aria-hidden="true"></div>
+
+    <div class="ambient-light ambient-light-two"
+        aria-hidden="true"></div>
+
+    <!-- CABEÇALHO -->
+
+    <header class="studio-header">
+
+        <div class="brand">
+
+            <img
+                class="brand-logo"
+                src="/logo.webp"
+                alt="S7 Studio"
+            >
+
+            <div class="brand-text">
+
+                <strong>S7 STUDIO</strong>
+
+                <small>PRIVATE COLLECTION</small>
+
+            </div>
+
+        </div>
+
+        <div class="header-actions">
+
+            <span class="secure-access">
+
+                <svg fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+
+                    <use href="#icon-shield"/>
+
+                </svg>
+
+                Galeria privada
+
+            </span>
+
+            <button
+                id="logout"
+                class="button-secondary"
+                type="button"
+                hidden
+            >
+
+                <svg fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6">
+
+                    <use href="#icon-logout"/>
+
+                </svg>
+
+                Sair
+
+            </button>
+
+        </div>
+
+    </header>
+
+    <!-- CONTEÚDO -->
+
+    <main class="studio-main">
+
+        <p
+            id="status"
+            class="studio-toast"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+        ></p>
+
+        <!-- LOGIN -->
+
+        <section id="login" class="panel login-panel">
+
+            <div class="login-brand">
+
+                <img src="/logo.webp" alt="S7 Studio">
+
+            </div>
+
+            <span class="eyebrow">
+                PRIVATE COLLECTION
+            </span>
+
+            <h1>
+                Suas histórias.<br>
+                <span>Suas memórias.</span>
+            </h1>
+
+            <p class="login-description">
+
+                Uma experiência exclusiva para reviver
+                os seus melhores momentos.
+
+            </p>
+
+            <form id="loginForm">
+
+                <div class="field">
+
+                    <label for="loginUsername">
+                        Usuário
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <svg fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6">
+
+                            <use href="#icon-user"/>
+
+                        </svg>
+
+                        <input
+                            id="loginUsername"
+                            name="username"
+                            type="text"
+                            placeholder="Seu usuário"
+                            autocomplete="username"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <div class="field">
+
+                    <label for="loginPassword">
+                        Senha
+                    </label>
+
+                    <div class="input-wrapper">
+
+                        <svg fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6">
+
+                            <use href="#icon-lock"/>
+
+                        </svg>
+
+                        <input
+                            id="loginPassword"
+                            name="password"
+                            type="password"
+                            placeholder="Sua senha"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                    </div>
+
+                </div>
+
+                <button
+                    class="button-primary login-button"
+                    type="submit"
+                >
+
+                    Acessar minha coleção
+
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+
+                Acesso exclusivo para clientes S7 Studio.
+
+            </div>
+
+        </section>
+
+        <!-- ADMINISTRAÇÃO -->
+
+        <section id="admin" hidden>
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        STUDIO MANAGEMENT
+                    </span>
+
+                    <h1>Visão geral</h1>
+
+                    <p>
+                        Gerencie seus clientes e entregas fotográficas.
+                    </p>
+
+                </div>
+
+                <span class="admin-badge">
+
+                    <span class="secure-dot"></span>
+
+                    Administrador
+
+                </span>
+
+            </div>
+
+            <div class="columns admin-grid">
+
+                <!-- NOVO CLIENTE -->
+
+                <form id="clientForm"
+                    class="panel admin-card">
+
+                    <div class="card-heading">
+
+                        <div class="card-icon">
+
+                            <svg fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6">
+
+                                <use href="#icon-user"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h2>Novo cliente</h2>
+
+                            <p>Gerencie acessos exclusivos.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-divider"></div>
+
+                    <div class="field">
+
+                        <label for="clientName">
+                            Nome completo
+                        </label>
+
+                        <input
+                            id="clientName"
+                            name="name"
+                            type="text"
+                            placeholder="Nome do cliente"
+                            maxlength="120"
+                            autocomplete="off"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="clientUsername">
+                            Usuário
+                        </label>
+
+                        <input
+                            id="clientUsername"
+                            name="username"
+                            type="text"
+                            placeholder="Ex.: maria.silva"
+                            pattern="[a-zA-Z0-9._\-]{3,40}"
+                            minlength="3"
+                            maxlength="40"
+                            autocomplete="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="clientPassword">
+                            Senha de acesso
+                        </label>
+
+                        <input
+                            id="clientPassword"
+                            name="password"
+                            type="text"
+                            minlength="6"
+                            maxlength="72"
+                            value="s71234"
+                            autocomplete="off"
+                            spellcheck="false"
+                            required
+                        >
+
+                        <small class="field-hint">
+                            Utilize uma senha exclusiva.
+                        </small>
+
+                    </div>
+
+                    <button
+                        class="button-primary card-action"
+                        type="submit"
+                    >
+
+                        Cadastrar cliente
+
+                    </button>
+
+                </form>
+
+                <!-- NOVO ÁLBUM -->
+
+                <form id="albumForm"
+                    class="panel admin-card">
+
+                    <div class="card-heading">
+
+                        <div class="card-icon">
+
+                            <svg fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6">
+
+                                <use href="#icon-folder"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h2>Nova coleção</h2>
+
+                            <p>Organize suas entregas.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-divider"></div>
+
+                    <div class="field">
+
+                        <label for="clients">
+                            Cliente
+                        </label>
+
+                        <select
+                            id="clients"
+                            name="client"
+                            required
+                        >
+
+                            <option value="" disabled selected>
+                                Selecione um cliente
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="albumTitle">
+                            Nome da coleção
+                        </label>
+
+                        <input
+                            id="albumTitle"
+                            name="title"
+                            type="text"
+                            placeholder="Ex.: Ensaio de aniversário"
+                            maxlength="150"
+                            required
+                        >
+
+                    </div>
+
+                    <button
+                        class="button-primary card-action"
+                        type="submit"
+                    >
+
+                        Criar coleção
+
+                    </button>
+
+                </form>
+
+                <!-- UPLOAD -->
+
+                <form id="uploadForm"
+                    class="panel admin-card">
+
+                    <div class="card-heading">
+
+                        <div class="card-icon">
+
+                            <svg fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6">
+
+                                <use href="#icon-upload"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h2>Nova entrega</h2>
+
+                            <p>Disponibilize fotografias.</p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-divider"></div>
+
+                    <div class="field">
+
+                        <label for="albums">
+                            Coleção de destino
+                        </label>
+
+                        <select
+                            id="albums"
+                            name="album"
+                            required
+                        >
+
+                            <option value="" disabled selected>
+                                Selecione um álbum
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="field">
+
+                        <label for="photos">
+                            Arquivos
+                        </label>
+
+                        <div class="upload-zone">
+
+                            <input
+                                id="photos"
+                                name="photos"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                multiple
+                                required
+                            >
+
+                            <div class="upload-content"
+                                aria-hidden="true">
+
+                                <svg fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.6">
+
+                                    <use href="#icon-image"/>
+
+                                </svg>
+
+                                <strong id="uploadLabel">
+                                    Adicionar fotografias
+                                </strong>
+
+                                <small id="uploadDescription">
+                                    Selecione seus arquivos
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <small class="field-hint">
+                            JPG, PNG e WEBP · 50 MB por arquivo
+                        </small>
+
+                    </div>
+
+                    <button
+                        class="button-primary card-action"
+                        type="submit"
+                    >
+
+                        Disponibilizar fotografias
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <!-- GALERIA PRIVADA -->
+
+        <section id="gallery"
+            class="gallery-section"
+            hidden>
+
+            <!-- APRESENTAÇÃO -->
+
+            <div class="collection-hero">
+
+                <div class="collection-decoration"
+                    aria-hidden="true"></div>
+
+                <div class="collection-intro">
+
+                    <span class="eyebrow">
+                        S7 STUDIO / PRIVATE COLLECTION
+                    </span>
+
+                    <h1 id="galleryTitle">
+                        Meus álbuns
+                    </h1>
+
+                    <p>
+
+                        Momentos únicos.
+                        Histórias que permanecem.
+
+                    </p>
+
+                    <div class="collection-features">
+
+                        <span>
+
+                            <svg fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6">
+
+                                <use href="#icon-shield"/>
+
+                            </svg>
+
+                            Acesso privado
+
+                        </span>
+
+                        <span>
+
+                            <svg fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6">
+
+                                <use href="#icon-image"/>
+
+                            </svg>
+
+                            Qualidade original
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="collection-watermark"
+                    aria-hidden="true">
+
+                    S7.
+
+                </div>
+
+            </div>
+
+            <!-- TÍTULO DA COLEÇÃO -->
+
+            <div class="collection-toolbar">
+
+                <div>
+
+                    <span class="eyebrow">
+                        SUA BIBLIOTECA
+                    </span>
+
+                    <h2>Coleções fotográficas</h2>
+
+                </div>
+
+                <div class="collection-view">
+
+                    <svg fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6">
+
+                        <use href="#icon-folder"/>
+
+                    </svg>
+
+                    Galeria
+
+                </div>
+
+            </div>
+
+            <!-- GALERIA DINÂMICA -->
+
+            <div id="albumList"></div>
+
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+
+    <footer class="studio-footer">
+
+        <div class="footer-brand">
+
+            <strong>S7 STUDIO</strong>
+
+            <span>Beyond the moment.</span>
+
+        </div>
+
+        <div class="footer-info">
+
+            <p>© 2026 S7 Studio.</p>
+
+            <small>
+
+                Desenvolvido por
+                <strong>S7 Systems.</strong>
+
+            </small>
+
+        </div>
+
+    </footer>
+
+    <script type="module" src="/main.js"></script>
+
+    <script>
+
+        const photoInput =
+            document.getElementById('photos');
+
+        const uploadLabel =
+            document.getElementById('uploadLabel');
+
+        const uploadDescription =
+            document.getElementById('uploadDescription');
+
+        function updateUploadLabel() {
+
+            const files = Array.from(photoInput.files);
+
+            if (!files.length) {
+
+                uploadLabel.textContent =
+                    'Adicionar fotografias';
+
+                uploadDescription.textContent =
+                    'Selecione seus arquivos';
+
+                return;
+
+            }
+
+            const size = files.reduce(
+                (total, file) => total + file.size,
+                0
+            );
+
+            uploadLabel.textContent =
+                files.length === 1
+                    ? '1 fotografia selecionada'
+                    : `${files.length} fotografias selecionadas`;
+
+            uploadDescription.textContent =
+                `${(size / 1024 / 1024).toFixed(1)} MB`;
+
+        }
+
+        photoInput.addEventListener(
+            'change',
+            updateUploadLabel
+        );
+
+        document.getElementById('uploadForm')
+            .addEventListener('reset', () => {
+
+                requestAnimationFrame(updateUploadLabel);
+
+            });
+
+    </script>
+
+</body>
+
+</html>

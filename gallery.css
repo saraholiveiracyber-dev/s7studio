@@ -1,0 +1,1858 @@
+
+/* ==========================================
+   S7 STUDIO — PRIVATE COLLECTION 3.0
+   Desenvolvido por S7 Systems
+========================================== */
+
+:root {
+
+    --s7-background: #050812;
+    --s7-surface: #0b1220;
+    --s7-surface-light: #101b2c;
+
+    --s7-border: #202d40;
+
+    --s7-blue: #0788ff;
+    --s7-blue-light: #60b6ff;
+
+    --s7-text: #edf3fc;
+    --s7-muted: #8393aa;
+
+    --s7-radius: 18px;
+
+}
+
+/* ==========================================
+   CONFIGURAÇÕES GERAIS
+========================================== */
+
+[hidden] {
+
+    display: none !important;
+
+}
+
+.studio-main {
+
+    width: min(1600px, 94%);
+
+    margin-inline: auto;
+
+    padding-top: 32px;
+
+}
+
+#albumList,
+#albumList * {
+
+    box-sizing: border-box;
+
+}
+
+#albumList {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 28px;
+
+}
+
+#albumList button:focus-visible,
+#albumList input:focus-visible,
+.s7-preview button:focus-visible {
+
+    outline: 2px solid var(--s7-blue-light);
+
+    outline-offset: 4px;
+
+}
+
+/* ==========================================
+   APRESENTAÇÃO DA COLEÇÃO
+========================================== */
+
+.collection-hero {
+
+    position: relative;
+
+    isolation: isolate;
+
+    overflow: hidden;
+
+    display: flex;
+
+    align-items: center;
+
+    min-height: 230px;
+
+    padding: 42px;
+
+    margin-bottom: 35px;
+
+    border: 1px solid #1d2c43;
+
+    border-radius: 22px;
+
+    background:
+
+        radial-gradient(
+            ellipse at 90% 10%,
+            rgba(7, 136, 255, .13),
+            transparent 60%
+        ),
+
+        linear-gradient(
+            120deg,
+            #0d1728,
+            #080e19
+        );
+
+}
+
+.collection-intro {
+
+    position: relative;
+
+    z-index: 2;
+
+}
+
+.collection-intro .eyebrow {
+
+    color: var(--s7-blue-light);
+
+    font-size: 10px;
+
+    font-weight: 650;
+
+    letter-spacing: 2px;
+
+}
+
+.collection-intro h1 {
+
+    margin: 14px 0 10px;
+
+    font-size: clamp(32px, 5vw, 54px);
+
+    font-weight: 650;
+
+    line-height: 1.1;
+
+    letter-spacing: -2px;
+
+    color: var(--s7-text);
+
+}
+
+.collection-intro p {
+
+    color: var(--s7-muted);
+
+    font-size: 14px;
+
+}
+
+.collection-features {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 24px;
+
+    margin-top: 25px;
+
+}
+
+.collection-features span {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    color: #91a3bc;
+
+    font-size: 11px;
+
+}
+
+.collection-features svg {
+
+    width: 16px;
+
+    height: 16px;
+
+    color: var(--s7-blue-light);
+
+}
+
+.collection-watermark {
+
+    position: absolute;
+
+    right: 5%;
+
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    color: rgba(96, 182, 255, .035);
+
+    font-size: clamp(120px, 20vw, 280px);
+
+    font-weight: 900;
+
+    letter-spacing: -15px;
+
+    pointer-events: none;
+
+    user-select: none;
+
+}
+
+.collection-decoration {
+
+    position: absolute;
+
+    width: 420px;
+
+    height: 420px;
+
+    top: -150px;
+
+    right: -30px;
+
+    border: 1px solid rgba(96, 182, 255, .07);
+
+    border-radius: 50%;
+
+    box-shadow:
+
+        0 0 0 45px rgba(96, 182, 255, .02),
+
+        0 0 0 90px rgba(96, 182, 255, .015);
+
+    pointer-events: none;
+
+}
+
+/* ==========================================
+   BIBLIOTECA
+========================================== */
+
+.collection-toolbar {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 20px;
+
+    margin-bottom: 24px;
+
+}
+
+.collection-toolbar h2 {
+
+    margin: 6px 0 0;
+
+    font-size: 23px;
+
+    font-weight: 600;
+
+    letter-spacing: -.6px;
+
+}
+
+.collection-view {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 11px 16px;
+
+    border: 1px solid var(--s7-border);
+
+    border-radius: 10px;
+
+    background: var(--s7-surface);
+
+    color: var(--s7-muted);
+
+    font-size: 12px;
+
+}
+
+.collection-view svg {
+
+    width: 16px;
+
+    height: 16px;
+
+}
+
+/* ==========================================
+   ÁLBUM
+========================================== */
+
+#albumList .s7-album {
+
+    position: relative;
+
+    padding: 26px;
+
+    border: 1px solid var(--s7-border);
+
+    border-radius: var(--s7-radius);
+
+    background:
+
+        linear-gradient(
+            145deg,
+            #0e1726,
+            #0a111d
+        );
+
+    box-shadow:
+        0 18px 50px rgba(0, 0, 0, .14);
+
+    animation: s7-enter .35s ease both;
+
+}
+
+.s7-album-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 20px;
+
+    padding-bottom: 23px;
+
+}
+
+.s7-album-identity {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    min-width: 0;
+
+}
+
+.s7-folder-icon {
+
+    display: grid;
+
+    place-items: center;
+
+    flex-shrink: 0;
+
+    width: 56px;
+
+    height: 56px;
+
+    border: 1px solid rgba(7, 136, 255, .18);
+
+    border-radius: 15px;
+
+    background: rgba(7, 136, 255, .09);
+
+    color: var(--s7-blue-light);
+
+}
+
+.s7-album-info {
+
+    min-width: 0;
+
+}
+
+#albumList .s7-album-info h2 {
+
+    margin: 0 0 7px;
+
+    color: var(--s7-text);
+
+    font-size: 22px;
+
+    font-weight: 650;
+
+    letter-spacing: -.6px;
+
+    overflow-wrap: anywhere;
+
+}
+
+.s7-album-meta {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 8px;
+
+    color: var(--s7-muted);
+
+    font-size: 11px;
+
+}
+
+.s7-meta-dot {
+
+    width: 4px;
+
+    height: 4px;
+
+    border-radius: 50%;
+
+    background: #50617a;
+
+}
+
+.s7-client-name {
+
+    margin: 8px 0 0;
+
+    font-size: 12px;
+
+    color: var(--s7-blue-light);
+
+}
+
+/* ==========================================
+   BOTÕES
+========================================== */
+
+#albumList .s7-button {
+
+    appearance: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    min-height: 40px;
+
+    padding: 10px 15px;
+
+    margin: 0;
+
+    border: 1px solid transparent;
+
+    border-radius: 9px;
+
+    background: transparent;
+
+    color: var(--s7-text);
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    font-weight: 550;
+
+    line-height: 1.3;
+
+    cursor: pointer;
+
+    transition:
+
+        background .2s,
+
+        color .2s,
+
+        border-color .2s,
+
+        transform .2s;
+
+}
+
+#albumList .s7-button svg {
+
+    flex-shrink: 0;
+
+}
+
+#albumList .s7-button:hover:not(:disabled) {
+
+    transform: translateY(-1px);
+
+}
+
+#albumList .s7-button:disabled {
+
+    opacity: .35;
+
+    cursor: not-allowed;
+
+    transform: none;
+
+}
+
+#albumList .s7-primary {
+
+    padding: 12px 20px;
+
+    border-color: rgba(255, 255, 255, .08);
+
+    background:
+
+        linear-gradient(
+            135deg,
+            #0788ff,
+            #0866d9
+        );
+
+    color: #fff;
+
+    box-shadow:
+        0 5px 20px rgba(7, 136, 255, .14);
+
+}
+
+#albumList .s7-primary:hover:not(:disabled) {
+
+    background: #2396ff;
+
+}
+
+#albumList .s7-secondary {
+
+    border-color: #293c55;
+
+    background: #111e30;
+
+    color: #a9d4ff;
+
+}
+
+#albumList .s7-secondary:hover:not(:disabled) {
+
+    border-color: var(--s7-blue);
+
+    background: #142d48;
+
+}
+
+#albumList .s7-ghost {
+
+    color: #a3b2c7;
+
+}
+
+#albumList .s7-ghost:hover:not(:disabled) {
+
+    background: #152237;
+
+    color: #e7f0ff;
+
+}
+
+/* ==========================================
+   BARRA DE FERRAMENTAS
+========================================== */
+
+#albumList .s7-selection-toolbar {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin: 0 0 23px;
+
+    padding: 12px 0;
+
+    border-top: 1px solid var(--s7-border);
+
+    border-bottom: 1px solid var(--s7-border);
+
+}
+
+.s7-toolbar-left,
+.s7-toolbar-right {
+
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+}
+
+.s7-selection-count {
+
+    color: var(--s7-muted);
+
+    font-size: 11px;
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+/* ==========================================
+   GRID RESPONSIVO
+========================================== */
+
+#albumList .s7-photo-grid {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(
+            auto-fill,
+            minmax(min(100%, 230px), 1fr)
+        );
+
+    gap: 18px;
+
+    margin: 0;
+
+    align-items: start;
+
+}
+
+/* ==========================================
+   CARTÃO DA FOTOGRAFIA
+========================================== */
+
+#albumList .s7-photo {
+
+    position: relative;
+
+    display: flex;
+
+    flex-direction: column;
+
+    min-width: 0;
+
+    padding: 0;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    border: 1px solid #253249;
+
+    border-radius: 13px;
+
+    background: #0a111d;
+
+    transition:
+
+        border-color .25s,
+
+        box-shadow .25s,
+
+        transform .25s;
+
+}
+
+#albumList .s7-photo:hover {
+
+    border-color: #426080;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 12px 25px rgba(0, 0, 0, .25);
+
+}
+
+#albumList .s7-photo.is-selected {
+
+    border-color: var(--s7-blue);
+
+    box-shadow:
+        0 0 0 1px var(--s7-blue);
+
+}
+
+/* ==========================================
+   ÁREA DA IMAGEM
+========================================== */
+
+.s7-photo-media {
+
+    position: relative;
+
+    overflow: hidden;
+
+    aspect-ratio: 3 / 4;
+
+    background: #111c2d;
+
+}
+
+#albumList .s7-photo .s7-thumb {
+
+    position: relative;
+
+    display: block;
+
+    width: 100%;
+
+    height: 100%;
+
+    min-height: 0;
+
+    padding: 0;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    border: none;
+
+    border-radius: 0;
+
+    background: transparent;
+
+    cursor: zoom-in;
+
+    transform: none;
+
+}
+
+#albumList .s7-photo .s7-thumb:hover {
+
+    transform: none;
+
+}
+
+#albumList .s7-photo-image {
+
+    display: block;
+
+    width: 100%;
+
+    height: 100%;
+
+    margin: 0;
+
+    object-fit: cover;
+
+    object-position: center;
+
+    opacity: 0;
+
+    transition:
+
+        opacity .3s,
+
+        transform .5s;
+
+}
+
+#albumList .s7-photo.is-loaded .s7-photo-image {
+
+    opacity: 1;
+
+}
+
+#albumList .s7-photo:hover .s7-photo-image {
+
+    transform: scale(1.035);
+
+}
+
+.s7-image-placeholder {
+
+    position: absolute;
+
+    inset: 0;
+
+    display: grid;
+
+    place-items: center;
+
+    background:
+
+        linear-gradient(
+            145deg,
+            #142033,
+            #0e1725
+        );
+
+    color: #465974;
+
+}
+
+.s7-photo.is-loaded .s7-image-placeholder {
+
+    visibility: hidden;
+
+}
+
+/* ==========================================
+   SELEÇÃO CIRCULAR
+========================================== */
+
+#albumList .s7-photo-select {
+
+    position: absolute;
+
+    z-index: 3;
+
+    top: 12px;
+
+    left: 12px;
+
+    display: grid;
+
+    place-items: center;
+
+    width: 30px;
+
+    height: 30px;
+
+    margin: 0;
+
+    padding: 0;
+
+    cursor: pointer;
+
+}
+
+#albumList .s7-photo-select input {
+
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    margin: 0;
+
+    padding: 0;
+
+    opacity: 0;
+
+    cursor: pointer;
+
+}
+
+.s7-checkmark {
+
+    display: grid;
+
+    place-items: center;
+
+    width: 27px;
+
+    height: 27px;
+
+    border: 1.5px solid rgba(255, 255, 255, .8);
+
+    border-radius: 50%;
+
+    background: rgba(5, 8, 18, .45);
+
+    backdrop-filter: blur(8px);
+
+    color: white;
+
+    pointer-events: none;
+
+    transition: .2s;
+
+}
+
+.s7-checkmark svg {
+
+    opacity: 0;
+
+    transform: scale(.5);
+
+    transition: .2s;
+
+}
+
+.s7-photo-select input:checked + .s7-checkmark {
+
+    border-color: var(--s7-blue);
+
+    background: var(--s7-blue);
+
+}
+
+.s7-photo-select input:checked + .s7-checkmark svg {
+
+    opacity: 1;
+
+    transform: scale(1);
+
+}
+
+.s7-photo-select input:focus-visible + .s7-checkmark {
+
+    outline: 2px solid white;
+
+    outline-offset: 3px;
+
+}
+
+/* ==========================================
+   AMPLIAÇÃO
+========================================== */
+
+#albumList .s7-photo .s7-expand {
+
+    position: absolute;
+
+    top: 12px;
+
+    right: 12px;
+
+    z-index: 3;
+
+    width: 33px;
+
+    height: 33px;
+
+    min-height: 0;
+
+    padding: 0;
+
+    border: 1px solid rgba(255, 255, 255, .15);
+
+    border-radius: 9px;
+
+    background: rgba(5, 8, 18, .55);
+
+    backdrop-filter: blur(8px);
+
+    color: #fff;
+
+    opacity: 0;
+
+    transition: opacity .2s;
+
+}
+
+#albumList .s7-photo:hover .s7-expand,
+#albumList .s7-photo:focus-within .s7-expand {
+
+    opacity: 1;
+
+}
+
+/* ==========================================
+   RODAPÉ DO CARTÃO
+========================================== */
+
+.s7-photo-footer {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 8px;
+
+    padding: 13px;
+
+}
+
+.s7-photo-filename {
+
+    flex: 1;
+
+    min-width: 0;
+
+}
+
+.s7-photo-filename strong {
+
+    display: block;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    color: #d3deed;
+
+    font-size: 11px;
+
+    font-weight: 550;
+
+}
+
+#albumList .s7-photo-filename small {
+
+    display: block;
+
+    padding: 0;
+
+    margin: 5px 0 0;
+
+    color: #64748b;
+
+    font-size: 9px;
+
+    font-weight: 400;
+
+}
+
+#albumList .s7-photo .s7-photo-download {
+
+    flex-shrink: 0;
+
+    width: 35px;
+
+    height: 35px;
+
+    min-height: 0;
+
+    margin: 0;
+
+    padding: 0;
+
+    border: 1px solid #25344b;
+
+    border-radius: 9px;
+
+    background: #111c2c;
+
+    color: #a7b8d0;
+
+}
+
+#albumList .s7-photo .s7-photo-download:hover {
+
+    border-color: var(--s7-blue);
+
+    background: #132c49;
+
+    color: var(--s7-blue-light);
+
+}
+
+/* ==========================================
+   PROGRESSO DE DOWNLOAD
+========================================== */
+
+.s7-download-progress {
+
+    margin-bottom: 22px;
+
+    padding: 15px;
+
+    border: 1px solid rgba(7, 136, 255, .16);
+
+    border-radius: 12px;
+
+    background: rgba(7, 136, 255, .045);
+
+}
+
+.s7-progress-info {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 12px;
+
+    color: #a3b5cf;
+
+    font-size: 11px;
+
+}
+
+.s7-progress-info strong {
+
+    color: var(--s7-blue-light);
+
+    font-variant-numeric: tabular-nums;
+
+}
+
+.s7-progress-track {
+
+    height: 4px;
+
+    overflow: hidden;
+
+    border-radius: 20px;
+
+    background: #233149;
+
+}
+
+.s7-progress-fill {
+
+    width: 0;
+
+    height: 100%;
+
+    border-radius: inherit;
+
+    background:
+
+        linear-gradient(
+            90deg,
+            #0866d9,
+            #60b6ff
+        );
+
+    transition: width .25s;
+
+}
+
+/* ==========================================
+   VISUALIZADOR EM TELA CHEIA
+========================================== */
+
+#albumList .s7-preview {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+
+    height: 100%;
+
+    height: 100dvh;
+
+    max-width: none;
+
+    max-height: none;
+
+    padding: 0;
+
+    margin: 0;
+
+    overflow: hidden;
+
+    border: none;
+
+    border-radius: 0;
+
+    background: #03060b;
+
+    color: #edf3fc;
+
+}
+
+#albumList .s7-preview[open] {
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+.s7-preview::backdrop {
+
+    background: #03060b;
+
+}
+
+.s7-preview-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    gap: 20px;
+
+    min-height: 75px;
+
+    padding: 15px 25px;
+
+    border-bottom: 1px solid #172133;
+
+    background: #080d16;
+
+}
+
+.s7-preview-identity {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 16px;
+
+    min-width: 0;
+
+}
+
+.s7-preview-logo {
+
+    color: var(--s7-blue-light);
+
+    font-size: 28px;
+
+    font-weight: 800;
+
+    letter-spacing: -2px;
+
+}
+
+.s7-preview-info {
+
+    min-width: 0;
+
+}
+
+.s7-preview-filename {
+
+    display: block;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    font-size: 13px;
+
+    font-weight: 550;
+
+}
+
+.s7-preview-counter {
+
+    display: block;
+
+    margin-top: 5px;
+
+    color: #8294ad;
+
+    font-size: 11px;
+
+}
+
+.s7-preview-actions {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+#albumList .s7-preview-button {
+
+    width: 40px;
+
+    height: 40px;
+
+    min-height: 0;
+
+    padding: 0;
+
+    border: 1px solid #26354b;
+
+    border-radius: 10px;
+
+    background: #101a29;
+
+    color: #d0dbea;
+
+}
+
+#albumList .s7-preview-button:hover,
+#albumList .s7-preview-button.is-active {
+
+    border-color: var(--s7-blue);
+
+    background: #132e4c;
+
+    color: var(--s7-blue-light);
+
+}
+
+/* ==========================================
+   PALCO DA FOTOGRAFIA
+========================================== */
+
+#albumList .s7-stage {
+
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 1;
+
+    min-height: 0;
+
+    padding: 25px 80px;
+
+    overflow: hidden;
+
+    background: #03060b;
+
+}
+
+#albumList .s7-preview-image {
+
+    display: block;
+
+    width: auto;
+
+    height: auto;
+
+    max-width: 100%;
+
+    max-height: 100%;
+
+    object-fit: contain;
+
+    border-radius: 3px;
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, .4);
+
+}
+
+#albumList .s7-navigation {
+
+    position: absolute;
+
+    z-index: 5;
+
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    width: 45px;
+
+    height: 45px;
+
+    min-height: 0;
+
+    padding: 0;
+
+    border: 1px solid #28364a;
+
+    border-radius: 50%;
+
+    background: rgba(17, 27, 44, .85);
+
+    color: #dbe7f8;
+
+}
+
+#albumList .s7-navigation:hover:not(:disabled) {
+
+    transform: translateY(-50%);
+
+    border-color: var(--s7-blue);
+
+    background: #183655;
+
+}
+
+.s7-prev {
+
+    left: 20px;
+
+}
+
+.s7-next {
+
+    right: 20px;
+
+}
+
+.s7-preview-footer {
+
+    padding: 17px;
+
+    text-align: center;
+
+    color: #506079;
+
+    font-size: 9px;
+
+    letter-spacing: 2.5px;
+
+}
+
+/* ==========================================
+   ESTADOS DE CARREGAMENTO
+========================================== */
+
+.s7-preview-loader {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    gap: 15px;
+
+    color: #7186a3;
+
+    font-size: 12px;
+
+}
+
+.s7-preview-loader svg,
+.s7-button.is-loading svg {
+
+    animation: s7-spin 1.2s linear infinite;
+
+}
+
+@keyframes s7-spin {
+
+    to {
+
+        transform: rotate(360deg);
+
+    }
+
+}
+
+@keyframes s7-enter {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(8px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+/* ==========================================
+   ESTADO VAZIO
+========================================== */
+
+.s7-empty {
+
+    grid-column: 1 / -1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 12px;
+
+    min-height: 230px;
+
+    padding: 35px 20px;
+
+    border: 1px dashed #26364e;
+
+    border-radius: 16px;
+
+    color: #7890ae;
+
+    text-align: center;
+
+}
+
+.s7-empty-icon {
+
+    display: grid;
+
+    place-items: center;
+
+    width: 70px;
+
+    height: 70px;
+
+    border-radius: 20px;
+
+    background: #13243a;
+
+    color: var(--s7-blue-light);
+
+}
+
+.s7-empty h3 {
+
+    margin: 5px 0 0;
+
+    font-size: 17px;
+
+    font-weight: 550;
+
+    color: #d3dfef;
+
+}
+
+.s7-empty p {
+
+    margin: 0;
+
+    font-size: 12px;
+
+    color: var(--s7-muted);
+
+}
+
+/* ==========================================
+   TABLETS
+========================================== */
+
+@media (max-width: 1100px) {
+
+    #albumList .s7-photo-grid {
+
+        grid-template-columns:
+
+            repeat(3, minmax(0, 1fr));
+
+        gap: 15px;
+
+    }
+
+}
+
+/* ==========================================
+   CELULARES
+========================================== */
+
+@media (max-width: 700px) {
+
+    .studio-main {
+
+        width: 94%;
+
+        padding-top: 20px;
+
+    }
+
+    .collection-hero {
+
+        min-height: 200px;
+
+        padding: 25px;
+
+        margin-bottom: 24px;
+
+        border-radius: 16px;
+
+    }
+
+    .collection-intro h1 {
+
+        font-size: 34px;
+
+        letter-spacing: -1.5px;
+
+    }
+
+    .collection-intro p {
+
+        font-size: 12px;
+
+    }
+
+    .collection-features {
+
+        gap: 12px;
+
+    }
+
+    .collection-watermark {
+
+        font-size: 150px;
+
+        right: 0;
+
+    }
+
+    .collection-toolbar h2 {
+
+        font-size: 18px;
+
+    }
+
+    .collection-view {
+
+        display: none;
+
+    }
+
+    #albumList .s7-album {
+
+        padding: 15px;
+
+        border-radius: 15px;
+
+    }
+
+    .s7-album-header {
+
+        gap: 15px;
+
+        padding-bottom: 18px;
+
+    }
+
+    .s7-folder-icon {
+
+        width: 45px;
+
+        height: 45px;
+
+        border-radius: 12px;
+
+    }
+
+    #albumList .s7-album-info h2 {
+
+        font-size: 19px;
+
+    }
+
+    .s7-album-meta {
+
+        font-size: 10px;
+
+    }
+
+    #albumList .s7-primary {
+
+        width: 100%;
+
+    }
+
+    #albumList .s7-selection-toolbar {
+
+        align-items: stretch;
+
+        gap: 8px;
+
+    }
+
+    .s7-toolbar-left,
+    .s7-toolbar-right {
+
+        width: 100%;
+
+        justify-content: space-between;
+
+        gap: 5px;
+
+    }
+
+    #albumList .s7-button {
+
+        font-size: 11px;
+
+        padding: 9px 10px;
+
+    }
+
+    #albumList .s7-photo-grid {
+
+        grid-template-columns:
+
+            repeat(2, minmax(0, 1fr));
+
+        gap: 12px;
+
+    }
+
+    #albumList .s7-photo {
+
+        border-radius: 10px;
+
+    }
+
+    #albumList .s7-photo .s7-expand {
+
+        opacity: 1;
+
+        width: 29px;
+
+        height: 29px;
+
+        top: 9px;
+
+        right: 9px;
+
+    }
+
+    #albumList .s7-photo-select {
+
+        top: 9px;
+
+        left: 9px;
+
+    }
+
+    .s7-photo-footer {
+
+        padding: 10px;
+
+    }
+
+    .s7-photo-filename strong {
+
+        font-size: 10px;
+
+    }
+
+    #albumList .s7-photo-filename small {
+
+        font-size: 8px;
+
+    }
+
+    #albumList .s7-photo .s7-photo-download {
+
+        width: 30px;
+
+        height: 30px;
+
+    }
+
+    .s7-preview-header {
+
+        padding: 12px;
+
+        min-height: 65px;
+
+        gap: 8px;
+
+    }
+
+    .s7-preview-logo {
+
+        display: none;
+
+    }
+
+    .s7-preview-actions {
+
+        gap: 5px;
+
+    }
+
+    #albumList .s7-preview-button {
+
+        width: 34px;
+
+        height: 34px;
+
+        padding: 0;
+
+    }
+
+    #albumList .s7-stage {
+
+        padding: 10px;
+
+    }
+
+    #albumList .s7-navigation {
+
+        width: 35px;
+
+        height: 35px;
+
+        padding: 0;
+
+    }
+
+    .s7-prev {
+
+        left: 8px;
+
+    }
+
+    .s7-next {
+
+        right: 8px;
+
+    }
+
+}
+
+@media (hover: none) {
+
+    #albumList .s7-photo .s7-expand {
+
+        opacity: 1;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    #albumList *,
+    .collection-hero * {
+
+        animation: none !important;
+
+        transition: none !important;
+
+    }
+
+}
