@@ -1,0 +1,480 @@
+
+/* ==========================================
+   S7 STUDIO — CINEMATIC EXPERIENCE
+   Abertura personalizada
+========================================== */
+
+.s7-intro[hidden],
+.s7-intro-editor[hidden] {
+    display: none !important;
+}
+
+.s7-intro {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    background: #05070c;
+    color: #fff;
+    font-family: "DM Sans", sans-serif;
+}
+
+.s7-intro-background {
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background-position: center;
+    background-size: cover;
+    filter: blur(35px);
+    opacity: .4;
+    transform: scale(1.15);
+}
+
+.s7-intro-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    animation: s7CinematicZoom 8s ease-out both;
+}
+
+.s7-intro-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        180deg,
+        rgba(0,0,0,.55),
+        rgba(0,0,0,.08) 35%,
+        rgba(0,0,0,.18) 55%,
+        rgba(0,0,0,.92)
+    );
+}
+
+.s7-intro-brand {
+    position: absolute;
+    top: max(30px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.s7-intro-brand img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+.s7-intro-brand span {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: rgba(255,255,255,.75);
+    white-space: nowrap;
+}
+
+.s7-intro-content {
+    position: absolute;
+    bottom: 15%;
+    width: min(650px, 88%);
+    text-align: center;
+    animation: s7IntroEnter .8s ease both;
+}
+
+.s7-intro-content h2 {
+    margin: 0 0 24px;
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(23px, 4vw, 44px);
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 1.3;
+    color: #fff;
+    text-shadow: 0 3px 25px rgba(0,0,0,.5);
+    overflow-wrap: anywhere;
+}
+
+.s7-intro-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    color: rgba(255,255,255,.75);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.s7-intro-spinner {
+    width: 13px;
+    height: 13px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: s7IntroSpin .8s linear infinite;
+}
+
+.s7-intro-track {
+    position: relative;
+    overflow: hidden;
+    width: 140px;
+    height: 2px;
+    margin: 16px auto 0;
+    background: rgba(255,255,255,.16);
+    border-radius: 10px;
+}
+
+.s7-intro-progress {
+    position: absolute;
+    width: 40%;
+    height: 100%;
+    border-radius: inherit;
+    background: #82c5ff;
+    animation: s7IntroProgress 1.4s ease-in-out infinite;
+}
+
+.s7-intro-footer {
+    position: absolute;
+    bottom: max(25px, env(safe-area-inset-bottom));
+    width: 90%;
+    text-align: center;
+    color: rgba(255,255,255,.6);
+    font-size: 11px;
+}
+
+.s7-intro-footer strong {
+    color: rgba(255,255,255,.95);
+    font-weight: 600;
+}
+
+.s7-intro-skip {
+    position: absolute;
+    top: max(20px, env(safe-area-inset-top));
+    right: 20px;
+    padding: 9px 14px;
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 30px;
+    background: rgba(0,0,0,.25);
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+}
+
+.s7-intro.is-leaving {
+    animation: s7IntroLeave .45s ease forwards;
+}
+
+/* ==========================================
+   PAINEL ADMINISTRATIVO
+========================================== */
+
+#albumList .s7-intro-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 10px 14px;
+    border: 1px solid rgba(130,197,255,.2);
+    border-radius: 8px;
+    background: rgba(7,136,255,.07);
+    color: #82c5ff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#albumList .s7-intro-button:hover {
+    background: rgba(7,136,255,.15);
+}
+
+.s7-intro-editor {
+    width: min(720px, 94vw);
+    max-height: 90dvh;
+    padding: 24px;
+    overflow-y: auto;
+    border: 1px solid #243247;
+    border-radius: 16px;
+    background: #0b111c;
+    color: #f4f7fc;
+    font-family: "DM Sans", sans-serif;
+    box-shadow: 0 25px 80px rgba(0,0,0,.6);
+}
+
+.s7-intro-editor::backdrop {
+    background: rgba(0,0,0,.8);
+    backdrop-filter: blur(8px);
+}
+
+.s7-intro-editor-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.s7-intro-editor-header h2 {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.s7-intro-editor-header p {
+    margin: 0;
+    color: #929eb0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.s7-intro-close {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid #243247;
+    border-radius: 8px;
+    background: transparent;
+    color: #fff;
+    cursor: pointer;
+}
+
+.s7-intro-editor-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin: 18px 0;
+}
+
+.s7-intro-editor-field label {
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.s7-intro-editor input[type="text"],
+.s7-intro-editor select {
+    width: 100%;
+    min-height: 44px;
+    padding: 12px;
+    border: 1px solid #243247;
+    border-radius: 8px;
+    background: #080d16;
+    color: #f4f7fc;
+    font: inherit;
+    font-size: 13px;
+}
+
+.s7-intro-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #243247;
+    border-radius: 9px;
+    font-size: 13px;
+}
+
+.s7-intro-toggle input {
+    accent-color: #0788ff;
+}
+
+.s7-intro-picker {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-height: 340px;
+    overflow-y: auto;
+    padding: 3px;
+}
+
+.s7-intro-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    padding: 4px;
+    border: 1px solid #243247;
+    border-radius: 9px;
+    background: #080d16;
+    color: #929eb0;
+    cursor: pointer;
+}
+
+.s7-intro-option img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 5px;
+}
+
+.s7-intro-option span {
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    padding: 8px 3px;
+    font-size: 10px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.s7-intro-option.is-selected {
+    border-color: #60b6ff;
+    background: rgba(7,136,255,.13);
+    box-shadow: 0 0 0 1px #60b6ff;
+}
+
+.s7-intro-option.is-selected::after {
+    content: "✓";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #0788ff;
+    color: #fff;
+}
+
+.s7-intro-editor-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.s7-intro-editor-actions button {
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid #243247;
+    border-radius: 8px;
+    background: #111b2a;
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.s7-intro-editor-actions .s7-intro-save {
+    background: #0788ff;
+    border-color: #0788ff;
+}
+
+.s7-intro-editor-actions button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.s7-intro-editor-status {
+    min-height: 18px;
+    margin-top: 12px;
+    color: #a5b3c6;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.s7-intro-editor-status[data-error="true"] {
+    color: #fb7185;
+}
+
+/* ==========================================
+   ANIMAÇÕES
+========================================== */
+
+@keyframes s7CinematicZoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+}
+
+@keyframes s7IntroSpin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes s7IntroEnter {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes s7IntroProgress {
+    from { left: -40%; }
+    to { left: 100%; }
+}
+
+@keyframes s7IntroLeave {
+    to { opacity: 0; }
+}
+
+/* ==========================================
+   RESPONSIVIDADE
+========================================== */
+
+@media (max-width: 600px) {
+
+    .s7-intro-brand img {
+        width: 48px;
+        height: 48px;
+    }
+
+    .s7-intro-brand span {
+        font-size: 8px;
+        letter-spacing: 3px;
+    }
+
+    .s7-intro-content {
+        bottom: 17%;
+        width: 85%;
+    }
+
+    .s7-intro-content h2 {
+        font-size: 25px;
+        margin-bottom: 20px;
+    }
+
+    .s7-intro-footer {
+        font-size: 10px;
+    }
+
+    .s7-intro-editor {
+        width: 95vw;
+        padding: 17px;
+        border-radius: 12px;
+    }
+
+    .s7-intro-picker {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .s7-intro-editor-actions button {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .s7-intro-photo,
+    .s7-intro-content,
+    .s7-intro-spinner,
+    .s7-intro-progress,
+    .s7-intro.is-leaving {
+        animation: none;
+    }
+}

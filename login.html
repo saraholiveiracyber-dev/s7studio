@@ -1,0 +1,2755 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#05070c">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta name="description"
+          content="S7 Studio — Acesso privado à sua coleção audiovisual.">
+
+    <title>Acesso privado | S7 Studio</title>
+
+    <link rel="icon"
+          type="image/png"
+          href="/logo.png">
+
+    <link rel="preload"
+          as="image"
+          href="/logo.png">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        /* ==========================================
+           S7 STUDIO — PRIVATE ACCESS 4.4
+           Audiovisual por Sarah Oliveira
+           Desenvolvido por @s7systems
+        ========================================== */
+
+        /* 01. IDENTIDADE VISUAL */
+
+        :root {
+
+            color-scheme: dark;
+
+            --background: #05070c;
+            --surface: #0b111c;
+            --surface-light: #101a29;
+
+            --primary: #0788ff;
+            --primary-light: #82c5ff;
+
+            --text: #f4f7fc;
+            --muted: #929eb0;
+
+            --border: rgba(148, 163, 184, .16);
+
+            --danger: #fb7185;
+            --success: #34d399;
+
+            --radius: 16px;
+
+        }
+
+        *,
+        *::before,
+        *::after {
+
+            box-sizing: border-box;
+
+        }
+
+        html {
+
+            min-height: 100%;
+            scroll-behavior: smooth;
+
+        }
+
+        body {
+
+            position: relative;
+            isolation: isolate;
+
+            display: flex;
+            flex-direction: column;
+
+            margin: 0;
+
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            overflow-x: hidden;
+
+            font-family: "DM Sans", Arial, sans-serif;
+
+            color: var(--text);
+
+            background:
+
+                radial-gradient(
+                    ellipse at 50% 40%,
+                    rgba(7, 136, 255, .075),
+                    transparent 55%
+                ),
+
+                var(--background);
+
+            -webkit-font-smoothing: antialiased;
+
+        }
+
+        [hidden] {
+
+            display: none !important;
+
+        }
+
+        h1,
+        h2,
+        p {
+
+            margin: 0;
+
+        }
+
+        a {
+
+            color: inherit;
+            text-decoration: none;
+
+        }
+
+        button,
+        input {
+
+            font: inherit;
+
+        }
+
+        button {
+
+            cursor: pointer;
+
+            -webkit-tap-highlight-color: transparent;
+
+        }
+
+        button:disabled {
+
+            cursor: wait;
+
+        }
+
+        svg {
+
+            width: 20px;
+            height: 20px;
+
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+
+            flex-shrink: 0;
+
+        }
+
+        :focus-visible {
+
+            outline: 2px solid var(--primary-light);
+            outline-offset: 4px;
+
+        }
+
+        .container {
+
+            width: min(1320px, calc(100% - 60px));
+
+            margin-inline: auto;
+
+        }
+
+        /* ==========================================
+           02. FUNDO ANIMADO
+        ========================================== */
+
+        .ambient-background {
+
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+
+            overflow: hidden;
+
+            pointer-events: none;
+
+        }
+
+        .ambient-orb {
+
+            position: absolute;
+
+            width: 420px;
+            height: 420px;
+
+            border-radius: 50%;
+
+            filter: blur(110px);
+
+        }
+
+        .ambient-orb.one {
+
+            top: 5%;
+            left: -180px;
+
+            background: rgba(7, 136, 255, .065);
+
+            animation: ambientMove 12s ease-in-out infinite;
+
+        }
+
+        .ambient-orb.two {
+
+            right: -170px;
+            bottom: 0;
+
+            background: rgba(59, 130, 246, .055);
+
+            animation: ambientMove 15s ease-in-out infinite reverse;
+
+        }
+
+        .ambient-grid {
+
+            position: absolute;
+            inset: 0;
+
+            opacity: .13;
+
+            background-image:
+
+                linear-gradient(
+                    rgba(130, 197, 255, .05) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    90deg,
+                    rgba(130, 197, 255, .05) 1px,
+                    transparent 1px
+                );
+
+            background-size: 45px 45px;
+
+            mask-image: radial-gradient(
+                ellipse at center,
+                black,
+                transparent 75%
+            );
+
+        }
+
+        @keyframes ambientMove {
+
+            0%, 100% {
+
+                transform: translate(0, 0);
+
+            }
+
+            50% {
+
+                transform: translate(45px, -35px);
+
+            }
+
+        }
+
+        /* ==========================================
+           03. CABEÇALHO
+        ========================================== */
+
+        .studio-header {
+
+            position: relative;
+
+            border-bottom: 1px solid var(--border);
+
+            background: rgba(5, 7, 12, .75);
+
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+
+        }
+
+        .navigation {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            min-height: 65px;
+
+            gap: 15px;
+
+        }
+
+        .back-link {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 8px;
+
+            color: var(--muted);
+
+            font-size: 12px;
+
+            transition: color .2s ease;
+
+        }
+
+        .back-link:hover {
+
+            color: var(--primary-light);
+
+        }
+
+        .back-link svg {
+
+            width: 16px;
+            height: 16px;
+
+            transition: transform .2s ease;
+
+        }
+
+        .back-link:hover svg {
+
+            transform: translateX(-3px);
+
+        }
+
+        .header-private {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 7px;
+
+            color: var(--muted);
+
+            font-size: 11px;
+
+        }
+
+        .header-private svg {
+
+            width: 14px;
+            height: 14px;
+
+            color: var(--success);
+
+        }
+
+        /* ==========================================
+           04. CONTEÚDO PRINCIPAL
+        ========================================== */
+
+        .login-main {
+
+            flex: 1;
+
+            display: grid;
+            place-items: center;
+
+            padding: 40px 20px;
+
+        }
+
+        .login-wrapper {
+
+            width: min(100%, 420px);
+
+            animation: enterPage .65s ease both;
+
+        }
+
+        .login-panel {
+
+            position: relative;
+            isolation: isolate;
+
+            overflow: hidden;
+
+            padding: 30px 32px;
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+
+            background:
+
+                radial-gradient(
+                    ellipse at 50% 0,
+                    rgba(7, 136, 255, .055),
+                    transparent 55%
+                ),
+
+                linear-gradient(
+                    145deg,
+                    #101a29,
+                    #0b111c 65%
+                );
+
+            box-shadow:
+
+                0 25px 80px rgba(0, 0, 0, .3),
+                inset 0 1px 0 rgba(255, 255, 255, .015);
+
+        }
+
+        .login-panel::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: 15%;
+            right: 15%;
+
+            height: 1px;
+
+            background: linear-gradient(
+
+                90deg,
+
+                transparent,
+
+                rgba(130, 197, 255, .65),
+
+                transparent
+
+            );
+
+        }
+
+        .login-panel::after {
+
+            content: "";
+
+            position: absolute;
+
+            top: -100px;
+            left: 50%;
+
+            z-index: -1;
+
+            width: 230px;
+            height: 230px;
+
+            border-radius: 50%;
+
+            background: rgba(7, 136, 255, .055);
+
+            filter: blur(55px);
+
+            transform: translateX(-50%);
+
+            pointer-events: none;
+
+        }
+
+        /* ==========================================
+           05. IDENTIDADE DO LOGIN
+        ========================================== */
+
+        .login-brand {
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            text-align: center;
+
+        }
+
+        .login-logo {
+
+            display: block;
+
+            width: 95px;
+            height: 95px;
+
+            object-fit: contain;
+
+            filter: drop-shadow(
+                0 0 20px rgba(7, 136, 255, .13)
+            );
+
+            animation: logoFloat 6s ease-in-out infinite;
+
+        }
+
+        .login-title {
+
+            margin-top: 14px;
+
+            font-family: "Manrope", sans-serif;
+
+            font-size: clamp(23px, 5vw, 28px);
+            font-weight: 800;
+
+            line-height: 1.35;
+            letter-spacing: -1px;
+
+        }
+
+        .login-title span {
+
+            color: var(--primary-light);
+
+            background: linear-gradient(
+                100deg,
+                #c1e2ff,
+                #60b6ff
+            );
+
+            background-clip: text;
+
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+        }
+
+        .login-description {
+
+            max-width: 310px;
+
+            margin-top: 10px;
+
+            color: var(--muted);
+
+            font-size: 12px;
+            line-height: 1.8;
+
+        }
+
+        /* ==========================================
+           06. FORMULÁRIO
+        ========================================== */
+
+        #loginForm {
+
+            display: grid;
+
+            gap: 17px;
+
+            margin-top: 26px;
+
+        }
+
+        .field {
+
+            display: grid;
+
+            gap: 8px;
+
+        }
+
+        .field label {
+
+            color: #cbd5e1;
+
+            font-size: 12px;
+            font-weight: 600;
+
+        }
+
+        .input-wrapper {
+
+            position: relative;
+
+        }
+
+        .input-icon {
+
+            position: absolute;
+
+            top: 50%;
+            left: 14px;
+
+            width: 17px;
+            height: 17px;
+
+            color: #718096;
+
+            transform: translateY(-50%);
+
+            pointer-events: none;
+
+            transition: color .2s ease;
+
+        }
+
+        .input-wrapper:focus-within .input-icon {
+
+            color: var(--primary-light);
+
+        }
+
+        .field input {
+
+            width: 100%;
+            min-height: 50px;
+
+            padding: 13px 44px;
+
+            border: 1px solid #253247;
+            border-radius: 9px;
+
+            background: #070d17;
+
+            color: var(--text);
+
+            font-size: 14px;
+
+            transition:
+
+                border-color .2s ease,
+                box-shadow .2s ease,
+                background .2s ease;
+
+        }
+
+        .field input::placeholder {
+
+            color: #657287;
+
+        }
+
+        .field input:hover:not(:disabled) {
+
+            border-color: #3a4b63;
+
+        }
+
+        .field input:focus {
+
+            outline: none;
+
+            border-color: var(--primary);
+
+            background: #09111e;
+
+            box-shadow:
+
+                0 0 0 3px rgba(7, 136, 255, .09);
+
+        }
+
+        .field input:disabled {
+
+            opacity: .7;
+
+        }
+
+        .field input:-webkit-autofill,
+        .field input:-webkit-autofill:hover,
+        .field input:-webkit-autofill:focus {
+
+            -webkit-text-fill-color: var(--text);
+
+            -webkit-box-shadow:
+
+                0 0 0 1000px #070d17 inset;
+
+            caret-color: var(--text);
+
+        }
+
+        /* ==========================================
+           07. MOSTRAR E OCULTAR SENHA
+        ========================================== */
+
+        .password-toggle {
+
+            position: absolute;
+
+            top: 50%;
+            right: 7px;
+
+            display: grid;
+            place-items: center;
+
+            width: 36px;
+            height: 36px;
+
+            border: 0;
+            border-radius: 6px;
+
+            background: transparent;
+
+            color: var(--muted);
+
+            transform: translateY(-50%);
+
+            transition:
+
+                color .2s ease,
+                background .2s ease;
+
+        }
+
+        .password-toggle:hover:not(:disabled) {
+
+            background: rgba(130, 197, 255, .05);
+
+            color: var(--primary-light);
+
+        }
+
+        .password-toggle svg {
+
+            width: 18px;
+            height: 18px;
+
+        }
+
+        /* ==========================================
+           08. BOTÃO DE ACESSO
+        ========================================== */
+
+        .login-button {
+
+            position: relative;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 10px;
+
+            min-height: 51px;
+
+            margin-top: 4px;
+            padding: 13px;
+
+            overflow: hidden;
+
+            border: 1px solid rgba(130, 197, 255, .15);
+            border-radius: 9px;
+
+            background: linear-gradient(
+
+                120deg,
+
+                #0788ff,
+
+                #0568d8
+
+            );
+
+            color: white;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            box-shadow:
+
+                0 8px 25px rgba(7, 136, 255, .14);
+
+            transition:
+
+                transform .2s ease,
+                box-shadow .2s ease,
+                opacity .2s ease;
+
+        }
+
+        .login-button::before {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            left: -100%;
+
+            width: 70%;
+            height: 100%;
+
+            background: linear-gradient(
+
+                90deg,
+
+                transparent,
+
+                rgba(255, 255, 255, .13),
+
+                transparent
+
+            );
+
+            transform: skewX(-20deg);
+
+            pointer-events: none;
+
+        }
+
+        .login-button:hover:not(:disabled) {
+
+            transform: translateY(-2px);
+
+            box-shadow:
+
+                0 12px 30px rgba(7, 136, 255, .23);
+
+        }
+
+        .login-button:hover:not(:disabled)::before {
+
+            animation: buttonShine .7s ease;
+
+        }
+
+        .login-button:active:not(:disabled) {
+
+            transform: translateY(0);
+
+        }
+
+        .login-button:disabled {
+
+            opacity: .65;
+
+        }
+
+        .login-button svg {
+
+            width: 16px;
+            height: 16px;
+
+        }
+
+        .button-spinner {
+
+            width: 16px;
+            height: 16px;
+
+            border: 2px solid rgba(255, 255, 255, .25);
+            border-top-color: white;
+
+            border-radius: 50%;
+
+            animation: spinner .8s linear infinite;
+
+        }
+
+        /* ==========================================
+           09. MENSAGENS DO SISTEMA
+        ========================================== */
+
+        #status {
+
+            padding: 11px 12px;
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            color: #b6c3d4;
+
+            font-size: 12px;
+            line-height: 1.6;
+
+            overflow-wrap: anywhere;
+
+            animation: enterPage .25s ease both;
+
+        }
+
+        #status[data-type="error"] {
+
+            background: rgba(251, 113, 133, .06);
+
+            border-color: rgba(251, 113, 133, .2);
+
+            color: #fda4af;
+
+        }
+
+        #status[data-type="success"] {
+
+            background: rgba(52, 211, 153, .06);
+
+            border-color: rgba(52, 211, 153, .2);
+
+            color: #6ee7b7;
+
+        }
+
+        #status[data-type="info"] {
+
+            background: rgba(7, 136, 255, .05);
+
+            border-color: rgba(130, 197, 255, .15);
+
+            color: var(--primary-light);
+
+        }
+
+        /* ==========================================
+           10. INFORMAÇÕES DE ACESSO
+        ========================================== */
+
+        .secure-note {
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            margin-top: 21px;
+            padding-top: 18px;
+
+            border-top: 1px solid var(--border);
+
+            color: var(--muted);
+
+            font-size: 10px;
+            line-height: 1.5;
+
+            text-align: center;
+
+        }
+
+        .secure-note svg {
+
+            width: 14px;
+            height: 14px;
+
+            color: var(--success);
+
+        }
+
+        .login-help {
+
+            margin-top: 19px;
+
+            color: var(--muted);
+
+            font-size: 11px;
+            line-height: 1.8;
+
+            text-align: center;
+
+        }
+
+        .login-help strong {
+
+            color: #cbd5e1;
+
+            font-weight: 600;
+
+        }
+
+        /* ==========================================
+           11. TRANSIÇÃO PARA A GALERIA
+        ========================================== */
+
+        .access-transition {
+
+            position: fixed;
+
+            inset: 0;
+
+            z-index: 9999;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            gap: 20px;
+
+            padding: 30px;
+
+            background:
+
+                radial-gradient(
+                    ellipse at center,
+                    #0b1627,
+                    #05070c 70%
+                );
+
+            text-align: center;
+
+            animation: transitionEnter .4s ease both;
+
+        }
+
+        .transition-logo {
+
+            width: 110px;
+            height: 110px;
+
+            object-fit: contain;
+
+            animation: logoReveal .8s ease both;
+
+        }
+
+        .transition-content {
+
+            display: grid;
+
+            justify-items: center;
+
+            gap: 10px;
+
+            animation: enterPage .7s ease both;
+
+        }
+
+        .transition-label {
+
+            color: var(--primary-light);
+
+            font-size: 9px;
+            font-weight: 600;
+
+            letter-spacing: 2.4px;
+
+        }
+
+        .transition-title {
+
+            font-family: "Manrope", sans-serif;
+
+            font-size: clamp(21px, 5vw, 30px);
+
+            font-weight: 700;
+
+            line-height: 1.4;
+            letter-spacing: -.8px;
+
+        }
+
+        .transition-description {
+
+            color: var(--muted);
+
+            font-size: 12px;
+            line-height: 1.7;
+
+        }
+
+        .transition-track {
+
+            position: relative;
+
+            width: min(180px, 70vw);
+            height: 3px;
+
+            overflow: hidden;
+
+            margin-top: 12px;
+
+            border-radius: 10px;
+
+            background: rgba(130, 197, 255, .1);
+
+        }
+
+        .transition-track::after {
+
+            content: "";
+
+            position: absolute;
+
+            top: 0;
+            bottom: 0;
+
+            width: 40%;
+
+            border-radius: inherit;
+
+            background: linear-gradient(
+
+                90deg,
+
+                transparent,
+
+                #60b6ff,
+
+                #0788ff
+
+            );
+
+            animation: loadingTrack 1.2s ease-in-out infinite;
+
+        }
+
+        .transition-credit {
+
+            position: absolute;
+
+            right: 20px;
+            bottom: max(30px, env(safe-area-inset-bottom));
+            left: 20px;
+
+            color: #718096;
+
+            font-size: 10px;
+
+            letter-spacing: .4px;
+
+        }
+
+        .transition-credit strong {
+
+            color: #b6c3d4;
+
+            font-weight: 600;
+
+        }
+
+        /* ==========================================
+           12. RODAPÉ
+        ========================================== */
+
+        .studio-footer {
+
+            border-top:
+
+                1px solid rgba(148, 163, 184, .1);
+
+        }
+
+        .footer-content {
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex-wrap: wrap;
+
+            min-height: 58px;
+
+            gap: 7px 22px;
+
+            padding-block: 16px;
+
+            color: #77869b;
+
+            font-size: 11px;
+
+            text-align: center;
+
+        }
+
+        .footer-content strong {
+
+            color: #b6c3d4;
+
+            font-weight: 600;
+
+        }
+
+        .footer-content a:hover strong {
+
+            color: var(--primary-light);
+
+        }
+
+        /* ==========================================
+           13. ANIMAÇÕES
+        ========================================== */
+
+        @keyframes enterPage {
+
+            from {
+
+                opacity: 0;
+
+                transform: translateY(10px);
+
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform: translateY(0);
+
+            }
+
+        }
+
+        @keyframes logoFloat {
+
+            0%, 100% {
+
+                transform: translateY(0);
+
+            }
+
+            50% {
+
+                transform: translateY(-4px);
+
+            }
+
+        }
+
+        @keyframes buttonShine {
+
+            to {
+
+                left: 150%;
+
+            }
+
+        }
+
+        @keyframes spinner {
+
+            to {
+
+                transform: rotate(360deg);
+
+            }
+
+        }
+
+        @keyframes transitionEnter {
+
+            from {
+
+                opacity: 0;
+
+            }
+
+            to {
+
+                opacity: 1;
+
+            }
+
+        }
+
+        @keyframes logoReveal {
+
+            from {
+
+                opacity: 0;
+
+                transform: scale(.92);
+
+            }
+
+            to {
+
+                opacity: 1;
+
+                transform: scale(1);
+
+            }
+
+        }
+
+        @keyframes loadingTrack {
+
+            from {
+
+                left: -40%;
+
+            }
+
+            to {
+
+                left: 100%;
+
+            }
+
+        }
+
+        /* ==========================================
+           14. RESPONSIVIDADE
+        ========================================== */
+
+        @media (max-width: 480px) {
+
+            .container {
+
+                width: calc(100% - 28px);
+
+            }
+
+            .navigation {
+
+                min-height: 56px;
+
+            }
+
+            .back-link {
+
+                font-size: 11px;
+
+            }
+
+            .header-private {
+
+                font-size: 10px;
+
+            }
+
+            .login-main {
+
+                padding: 25px 16px;
+
+            }
+
+            .login-panel {
+
+                padding: 25px 23px;
+
+                border-radius: 14px;
+
+            }
+
+            .login-logo {
+
+                width: 85px;
+                height: 85px;
+
+            }
+
+            .login-title {
+
+                font-size: 24px;
+
+            }
+
+            .login-description {
+
+                font-size: 12px;
+
+            }
+
+            #loginForm {
+
+                margin-top: 23px;
+
+                gap: 15px;
+
+            }
+
+            .field input {
+
+                font-size: 16px;
+
+            }
+
+            .footer-content {
+
+                flex-direction: column;
+
+                gap: 4px;
+
+                font-size: 10px;
+
+            }
+
+            .transition-logo {
+
+                width: 90px;
+                height: 90px;
+
+            }
+
+        }
+
+        @media (max-width: 350px) {
+
+            .login-main {
+
+                padding-inline: 12px;
+
+            }
+
+            .login-panel {
+
+                padding: 23px 17px;
+
+            }
+
+            .login-title {
+
+                font-size: 21px;
+
+            }
+
+            .header-private {
+
+                display: none;
+
+            }
+
+        }
+
+        @media (max-height: 700px) and (min-width: 481px) {
+
+            .login-main {
+
+                padding-block: 20px;
+
+            }
+
+            .login-logo {
+
+                width: 75px;
+                height: 75px;
+
+            }
+
+            .login-panel {
+
+                padding-block: 24px;
+
+            }
+
+        }
+
+        /* ==========================================
+           15. ACESSIBILIDADE
+        ========================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            html {
+
+                scroll-behavior: auto;
+
+            }
+
+            *,
+            *::before,
+            *::after {
+
+                animation: none !important;
+                transition: none !important;
+
+            }
+
+            .transition-track::after {
+
+                left: 0;
+                width: 100%;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ==========================================
+         FUNDO AMBIENTE
+    =========================================== -->
+
+    <div class="ambient-background"
+         aria-hidden="true">
+
+        <div class="ambient-orb one"></div>
+
+        <div class="ambient-orb two"></div>
+
+        <div class="ambient-grid"></div>
+
+    </div>
+
+    <!-- ==========================================
+         CABEÇALHO
+    =========================================== -->
+
+    <header class="studio-header">
+
+        <div class="container navigation">
+
+            <a href="./index.html"
+               class="back-link">
+
+                <svg aria-hidden="true"
+                     viewBox="0 0 24 24">
+
+                    <path d="M20 12H4m6-6-6 6 6 6"/>
+
+                </svg>
+
+                Voltar ao início
+
+            </a>
+
+            <span class="header-private">
+
+                <svg aria-hidden="true"
+                     viewBox="0 0 24 24">
+
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
+                    <path d="m9 12 2 2 4-4"/>
+
+                </svg>
+
+                Acesso privado
+
+            </span>
+
+        </div>
+
+    </header>
+
+    <!-- ==========================================
+         LOGIN
+    =========================================== -->
+
+    <main class="login-main"
+          id="loginMain">
+
+        <div class="login-wrapper">
+
+            <section class="login-panel"
+                     aria-labelledby="loginTitle">
+
+                <div class="login-brand">
+
+                    <img src="/logo.png"
+                         class="login-logo"
+                         alt="S7 Studio"
+                         width="95"
+                         height="95">
+
+                    <h1 id="loginTitle"
+                        class="login-title">
+
+                        Sua história
+                        <span>começa aqui.</span>
+
+                    </h1>
+
+                    <p class="login-description">
+
+                        Acesse sua coleção e reviva os momentos
+                        registrados especialmente para você.
+
+                    </p>
+
+                </div>
+
+                <!-- FORMULÁRIO PROTEGIDO -->
+
+                <form id="loginForm"
+                      method="post"
+                      autocomplete="on"
+                      aria-busy="true">
+
+                    <!-- USUÁRIO -->
+
+                    <div class="field">
+
+                        <label for="username">
+
+                            Usuário
+
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <svg class="input-icon"
+                                 aria-hidden="true"
+                                 viewBox="0 0 24 24">
+
+                                <circle cx="12"
+                                        cy="8"
+                                        r="4"/>
+
+                                <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+
+                            </svg>
+
+                            <input
+                                id="username"
+                                name="username"
+                                type="text"
+                                placeholder="Seu usuário ou e-mail"
+                                autocomplete="username"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                maxlength="254"
+                                disabled
+                                required>
+
+                        </div>
+
+                    </div>
+
+                    <!-- SENHA -->
+
+                    <div class="field">
+
+                        <label for="password">
+
+                            Senha
+
+                        </label>
+
+                        <div class="input-wrapper">
+
+                            <svg class="input-icon"
+                                 aria-hidden="true"
+                                 viewBox="0 0 24 24">
+
+                                <rect x="5"
+                                      y="10"
+                                      width="14"
+                                      height="11"
+                                      rx="2"/>
+
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+
+                            </svg>
+
+                            <input
+                                id="password"
+                                name="password"
+                                type="password"
+                                placeholder="Sua senha de acesso"
+                                autocomplete="current-password"
+                                disabled
+                                required>
+
+                            <button
+                                id="togglePassword"
+                                class="password-toggle"
+                                type="button"
+                                aria-label="Mostrar senha"
+                                aria-controls="password"
+                                aria-pressed="false"
+                                disabled>
+
+                                <svg viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
+
+                                    <circle cx="12"
+                                            cy="12"
+                                            r="3"/>
+
+                                    <path id="eyeSlash"
+                                          d="M3 3l18 18"
+                                          hidden/>
+
+                                </svg>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- MENSAGENS -->
+
+                    <div id="status"
+                         role="status"
+                         aria-live="polite"
+                         aria-atomic="true"
+                         hidden>
+
+                    </div>
+
+                    <!-- BOTÃO -->
+
+                    <button
+                        id="loginButton"
+                        class="login-button"
+                        type="submit"
+                        disabled>
+
+                        <span id="buttonSpinner"
+                              class="button-spinner"
+                              aria-hidden="true">
+
+                        </span>
+
+                        <span id="loginButtonText">
+
+                            Preparando acesso...
+
+                        </span>
+
+                        <svg id="buttonArrow"
+                             aria-hidden="true"
+                             viewBox="0 0 24 24"
+                             hidden>
+
+                            <path d="M4 12h16m-6-6 6 6-6 6"/>
+
+                        </svg>
+
+                    </button>
+
+                    <noscript>
+
+                        <p style="font-size:12px;color:#fda4af">
+
+                            Ative o JavaScript para acessar sua galeria.
+
+                        </p>
+
+                    </noscript>
+
+                </form>
+
+                <!-- INFORMAÇÃO DE SEGURANÇA -->
+
+                <div class="secure-note">
+
+                    <svg viewBox="0 0 24 24"
+                         aria-hidden="true">
+
+                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
+                        <path d="m9 12 2 2 4-4"/>
+
+                    </svg>
+
+                    Ambiente privado e autenticado.
+
+                </div>
+
+            </section>
+
+            <p class="login-help">
+
+                Não possui suas credenciais?
+
+                <br>
+
+                Entre em contato com
+                <strong>Sarah Oliveira.</strong>
+
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- ==========================================
+         TRANSIÇÃO DE ACESSO
+    =========================================== -->
+
+    <section id="accessTransition"
+             class="access-transition"
+             role="status"
+             aria-live="polite"
+             aria-atomic="true"
+             hidden>
+
+        <img src="/logo.png"
+             class="transition-logo"
+             alt="S7 Studio"
+             width="110"
+             height="110">
+
+        <div class="transition-content">
+
+            <span class="transition-label">
+
+                PRIVATE MEDIA EXPERIENCE
+
+            </span>
+
+            <h2 class="transition-title">
+
+                Muito além do instante.
+
+            </h2>
+
+            <p class="transition-description">
+
+                Preparando sua galeria...
+
+            </p>
+
+            <div class="transition-track"
+                 aria-hidden="true">
+
+            </div>
+
+        </div>
+
+        <p class="transition-credit">
+
+            Audiovisual por
+            <strong>Sarah Oliveira</strong>
+
+        </p>
+
+    </section>
+
+    <!-- ==========================================
+         RODAPÉ
+    =========================================== -->
+
+    <footer class="studio-footer">
+
+        <div class="container footer-content">
+
+            <span>
+
+                Audiovisual por
+                <strong>Sarah Oliveira</strong>
+
+            </span>
+
+            <span>
+
+                Desenvolvido por
+
+                <a href="https://www.instagram.com/s7systems/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <strong>@s7systems</strong>
+
+                </a>
+
+            </span>
+
+        </div>
+
+    </footer>
+
+    <!-- ==========================================
+         PROTEÇÃO INICIAL DO FORMULÁRIO
+    =========================================== -->
+
+    <script>
+
+        (() => {
+
+            'use strict';
+
+            const form =
+                document.getElementById('loginForm');
+
+            // Impede o envio nativo mesmo quando
+            // o módulo de autenticação não carregar.
+
+            form.addEventListener(
+                'submit',
+                event => event.preventDefault()
+            );
+
+            // Monitoramento da inicialização.
+
+            const startupTimer = setTimeout(() => {
+
+                if (
+                    document.documentElement.dataset.authReady
+                    === 'true'
+                ) return;
+
+                const status =
+                    document.getElementById('status');
+
+                status.textContent =
+                    'Não foi possível iniciar o acesso. ' +
+                    'Verifique sua conexão e atualize a página.';
+
+                status.dataset.type = 'error';
+                status.hidden = false;
+
+                document.getElementById(
+                    'loginButtonText'
+                ).textContent = 'Acesso indisponível';
+
+                document.getElementById(
+                    'buttonSpinner'
+                ).hidden = true;
+
+                form.setAttribute(
+                    'aria-busy',
+                    'false'
+                );
+
+            }, 20000);
+
+            window.addEventListener(
+                's7-auth-ready',
+                () => clearTimeout(startupTimer),
+                { once: true }
+            );
+
+        })();
+
+    </script>
+
+    <!-- ==========================================
+         AUTENTICAÇÃO SUPABASE
+    =========================================== -->
+
+    <script type="module">
+
+        import { createClient }
+            from '@supabase/supabase-js';
+
+        // ======================================
+        // 01. CONFIGURAÇÕES
+        // ======================================
+
+        const CONFIG = Object.freeze({
+
+            url:
+                'https://miflbeqglqrgrnuqfemh.supabase.co',
+
+            key:
+                'sb_publishable_n9Oc7ELRtisX1GdUODMChg_DnnSkv1h',
+
+            clientSuffix:
+                '@clientes.s7studio.example.com',
+
+            galleryPage:
+                './galeria.html',
+
+            transitionDuration:
+                550
+
+        });
+
+        const db = createClient(
+
+            CONFIG.url,
+
+            CONFIG.key
+
+        );
+
+        const $ = id =>
+            document.getElementById(id);
+
+        const form = $('loginForm');
+
+        const username = $('username');
+
+        const password = $('password');
+
+        const button = $('loginButton');
+
+        const buttonText = $('loginButtonText');
+
+        const statusBox = $('status');
+
+        const togglePassword = $('togglePassword');
+
+        const transition = $('accessTransition');
+
+        const spinner = $('buttonSpinner');
+
+        const arrow = $('buttonArrow');
+
+        const state = {
+
+            processing: true,
+
+            redirecting: false,
+
+            initialized: false
+
+        };
+
+        // ======================================
+        // 02. MENSAGENS
+        // ======================================
+
+        function showStatus(
+            message = '',
+            type = 'error'
+        ) {
+
+            statusBox.textContent = message;
+
+            statusBox.dataset.type = type;
+
+            statusBox.hidden = !message;
+
+            statusBox.setAttribute(
+
+                'role',
+
+                type === 'error'
+                    ? 'alert'
+                    : 'status'
+
+            );
+
+        }
+
+        // ======================================
+        // 03. ESTADO DE CARREGAMENTO
+        // ======================================
+
+        function setLoading(
+            active,
+            label = 'Verificando acesso...'
+        ) {
+
+            state.processing = active;
+
+            button.disabled = active;
+
+            username.disabled = active;
+
+            password.disabled = active;
+
+            togglePassword.disabled = active;
+
+            spinner.hidden = !active;
+
+            arrow.hidden = active;
+
+            buttonText.textContent = active
+
+                ? label
+
+                : 'Acessar minha galeria';
+
+            form.setAttribute(
+
+                'aria-busy',
+
+                String(active)
+
+            );
+
+        }
+
+        function markReady() {
+
+            state.initialized = true;
+
+            document.documentElement.dataset.authReady =
+                'true';
+
+            window.dispatchEvent(
+
+                new Event('s7-auth-ready')
+
+            );
+
+        }
+
+        // ======================================
+        // 04. TRATAMENTO DE ERROS
+        // ======================================
+
+        function getErrorMessage(error) {
+
+            const message = String(
+
+                error?.message || ''
+
+            ).toLowerCase();
+
+            const code = error?.code || '';
+
+            if (
+
+                code === 'invalid_credentials' ||
+
+                message.includes('invalid login') ||
+
+                message.includes('invalid credentials')
+
+            ) {
+
+                return 'Usuário ou senha incorretos.';
+
+            }
+
+            if (
+
+                error?.status === 429 ||
+
+                code === 'over_request_rate_limit' ||
+
+                message.includes('rate limit')
+
+            ) {
+
+                return 'Muitas tentativas de acesso. Aguarde alguns instantes antes de tentar novamente.';
+
+            }
+
+            if (
+
+                code === 'user_banned' ||
+
+                message.includes('user is banned')
+
+            ) {
+
+                return 'Acesso indisponível. Entre em contato com a administração.';
+
+            }
+
+            if (
+
+                code === 'email_not_confirmed' ||
+
+                message.includes('email not confirmed')
+
+            ) {
+
+                return 'Seu acesso ainda não está disponível. Entre em contato com Sarah Oliveira.';
+
+            }
+
+            if (
+
+                message.includes('failed to fetch') ||
+
+                message.includes('network') ||
+
+                !navigator.onLine
+
+            ) {
+
+                return 'Falha de conexão. Verifique sua internet e tente novamente.';
+
+            }
+
+            return 'Não foi possível acessar sua galeria. Tente novamente.';
+
+        }
+
+        // ======================================
+        // 05. MOSTRAR E OCULTAR SENHA
+        // ======================================
+
+        function hidePassword() {
+
+            password.type = 'password';
+
+            $('eyeSlash').hidden = true;
+
+            togglePassword.setAttribute(
+
+                'aria-label',
+
+                'Mostrar senha'
+
+            );
+
+            togglePassword.setAttribute(
+
+                'aria-pressed',
+
+                'false'
+
+            );
+
+        }
+
+        togglePassword.addEventListener(
+
+            'click',
+
+            () => {
+
+                if (state.processing) return;
+
+                const visible =
+                    password.type === 'password';
+
+                password.type = visible
+
+                    ? 'text'
+
+                    : 'password';
+
+                $('eyeSlash').hidden = !visible;
+
+                togglePassword.setAttribute(
+
+                    'aria-label',
+
+                    visible
+
+                        ? 'Ocultar senha'
+
+                        : 'Mostrar senha'
+
+                );
+
+                togglePassword.setAttribute(
+
+                    'aria-pressed',
+
+                    String(visible)
+
+                );
+
+            }
+
+        );
+
+        // ======================================
+        // 06. NORMALIZAR USUÁRIO
+        // ======================================
+
+        function normalizeLogin(value) {
+
+            const login = String(value || '')
+
+                .trim()
+
+                .toLowerCase();
+
+            if (!login) {
+
+                throw new Error(
+
+                    'Informe seu usuário.'
+
+                );
+
+            }
+
+            // Administradores podem utilizar
+            // o e-mail completo.
+
+            if (login.includes('@')) {
+
+                const emailPattern =
+                    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                if (!emailPattern.test(login)) {
+
+                    throw new Error(
+
+                        'Informe um e-mail válido.'
+
+                    );
+
+                }
+
+                return login;
+
+            }
+
+            // Clientes utilizam o usuário
+            // cadastrado no painel administrativo.
+
+            const usernamePattern =
+                /^[a-z0-9._-]{3,40}$/;
+
+            if (!usernamePattern.test(login)) {
+
+                throw new Error(
+
+                    'Informe um usuário válido.'
+
+                );
+
+            }
+
+            return login + CONFIG.clientSuffix;
+
+        }
+
+        // ======================================
+        // 07. TRANSIÇÃO PARA A GALERIA
+        // ======================================
+
+        function wait(milliseconds) {
+
+            return new Promise(resolve => {
+
+                setTimeout(resolve, milliseconds);
+
+            });
+
+        }
+
+        async function openGallery({
+            animate = true
+        } = {}) {
+
+            if (state.redirecting) return;
+
+            state.redirecting = true;
+
+            password.value = '';
+
+            hidePassword();
+
+            setLoading(
+
+                true,
+
+                'Acesso autorizado...'
+
+            );
+
+            const reducedMotion =
+                window.matchMedia(
+
+                    '(prefers-reduced-motion: reduce)'
+
+                ).matches;
+
+            if (animate && !reducedMotion) {
+
+                transition.hidden = false;
+
+                $('loginMain').inert = true;
+
+                await wait(
+
+                    CONFIG.transitionDuration
+
+                );
+
+            }
+
+            // A fotografia personalizada será
+            // carregada na galeria após a validação
+            // da sessão e das permissões do cliente.
+
+            window.location.replace(
+
+                CONFIG.galleryPage
+
+            );
+
+        }
+
+        // ======================================
+        // 08. AUTENTICAR USUÁRIO
+        // ======================================
+
+        form.addEventListener(
+
+            'submit',
+
+            async event => {
+
+                event.preventDefault();
+
+                if (
+
+                    state.processing ||
+
+                    state.redirecting ||
+
+                    !state.initialized
+
+                ) return;
+
+                showStatus('');
+
+                if (!form.reportValidity()) return;
+
+                let email;
+
+                try {
+
+                    email = normalizeLogin(
+
+                        username.value
+
+                    );
+
+                } catch (error) {
+
+                    showStatus(error.message);
+
+                    username.focus();
+
+                    return;
+
+                }
+
+                const secret = password.value;
+
+                if (!secret) {
+
+                    showStatus(
+
+                        'Informe sua senha de acesso.'
+
+                    );
+
+                    password.focus();
+
+                    return;
+
+                }
+
+                hidePassword();
+
+                setLoading(true);
+
+                try {
+
+                    const { data, error } =
+                        await db.auth.signInWithPassword({
+
+                            email,
+
+                            password: secret
+
+                        });
+
+                    if (error) {
+
+                        throw error;
+
+                    }
+
+                    if (
+
+                        !data.session ||
+
+                        !data.user
+
+                    ) {
+
+                        throw new Error(
+
+                            'Sessão não iniciada.'
+
+                        );
+
+                    }
+
+                    password.value = '';
+
+                    showStatus(
+
+                        'Acesso autorizado. Abrindo sua galeria...',
+
+                        'success'
+
+                    );
+
+                    await openGallery({
+
+                        animate: true
+
+                    });
+
+                } catch (error) {
+
+                    state.redirecting = false;
+
+                    transition.hidden = true;
+
+                    $('loginMain').inert = false;
+
+                    password.value = '';
+
+                    hidePassword();
+
+                    showStatus(
+
+                        getErrorMessage(error),
+
+                        'error'
+
+                    );
+
+                } finally {
+
+                    if (!state.redirecting) {
+
+                        setLoading(false);
+
+                        password.focus();
+
+                    }
+
+                }
+
+            }
+
+        );
+
+        // ======================================
+        // 09. VERIFICAR SESSÃO EXISTENTE
+        // ======================================
+
+        async function checkSession() {
+
+            setLoading(
+
+                true,
+
+                'Verificando sessão...'
+
+            );
+
+            try {
+
+                const { data, error } =
+                    await db.auth.getSession();
+
+                if (error) {
+
+                    throw error;
+
+                }
+
+                // Nenhuma sessão existente:
+                // libera o formulário de login.
+
+                if (!data.session) {
+
+                    return;
+
+                }
+
+                // Confirma o usuário no servidor,
+                // sem depender apenas do armazenamento local.
+
+                const result =
+                    await db.auth.getUser();
+
+                if (result.error) {
+
+                    const authError = result.error;
+
+                    const invalidSession =
+
+                        authError.status === 401 ||
+
+                        authError.status === 403 ||
+
+                        authError.code === 'session_not_found' ||
+
+                        authError.code === 'refresh_token_not_found';
+
+                    if (invalidSession) {
+
+                        await db.auth.signOut({
+
+                            scope: 'local'
+
+                        });
+
+                        showStatus(
+
+                            'Sua sessão expirou. Entre novamente.',
+
+                            'info'
+
+                        );
+
+                        return;
+
+                    }
+
+                    throw authError;
+
+                }
+
+                if (!result.data.user) {
+
+                    await db.auth.signOut({
+
+                        scope: 'local'
+
+                    });
+
+                    return;
+
+                }
+
+                // Usuário já autenticado:
+                // segue diretamente para a galeria.
+
+                await openGallery({
+
+                    animate: false
+
+                });
+
+            } catch (error) {
+
+                const code = error?.code || '';
+
+                if (
+
+                    code === 'refresh_token_not_found' ||
+
+                    code === 'refresh_token_already_used' ||
+
+                    code === 'session_not_found'
+
+                ) {
+
+                    try {
+
+                        await db.auth.signOut({
+
+                            scope: 'local'
+
+                        });
+
+                    } catch {
+
+                        // Permite uma nova tentativa de login.
+
+                    }
+
+                    showStatus(
+
+                        'Sua sessão expirou. Entre novamente.',
+
+                        'info'
+
+                    );
+
+                } else {
+
+                    showStatus(
+
+                        'Não foi possível verificar a sessão anterior. Tente acessar novamente.',
+
+                        'info'
+
+                    );
+
+                }
+
+            } finally {
+
+                markReady();
+
+                if (!state.redirecting) {
+
+                    setLoading(false);
+
+                }
+
+            }
+
+        }
+
+        // ======================================
+        // 10. LIMPAR MENSAGENS AO DIGITAR
+        // ======================================
+
+        username.addEventListener(
+
+            'input',
+
+            () => {
+
+                if (
+
+                    !state.processing &&
+
+                    statusBox.dataset.type === 'error'
+
+                ) {
+
+                    showStatus('');
+
+                }
+
+            }
+
+        );
+
+        password.addEventListener(
+
+            'input',
+
+            () => {
+
+                if (
+
+                    !state.processing &&
+
+                    statusBox.dataset.type === 'error'
+
+                ) {
+
+                    showStatus('');
+
+                }
+
+            }
+
+        );
+
+        // ======================================
+        // 11. RESTAURAR PÁGINA PELO NAVEGADOR
+        // ======================================
+
+        window.addEventListener(
+
+            'pageshow',
+
+            event => {
+
+                if (event.persisted) {
+
+                    window.location.reload();
+
+                }
+
+            }
+
+        );
+
+        // ======================================
+        // 12. INICIALIZAÇÃO
+        // ======================================
+
+        checkSession();
+
+    </script>
+
+</body>
+
+</html>

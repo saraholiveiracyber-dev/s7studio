@@ -7,95 +7,1082 @@
     <meta charset="UTF-8">
 
     <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+          content="width=device-width, initial-scale=1.0">
 
-    <meta name="theme-color" content="#050812">
+    <meta name="theme-color" content="#05070c">
 
     <meta name="description"
-        content="S7 Studio — Galeria privada de fotografias e produções audiovisuais por Sarah Oliveira.">
+          content="S7 Studio — Produção e Direção Audiovisual por Sarah Oliveira.">
 
-    <title>S7 Studio | Private Media Gallery</title>
+    <meta name="author" content="Sarah Oliveira">
 
-    <link rel="icon" type="image/webp" href="/logo.webp">
+    <title>S7 Studio | Galeria</title>
 
-    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" type="image/png" href="/logo.png">
+
+    <link rel="preload" as="image" href="/logo.png">
+    <link rel="preload" as="image" href="/sarah.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <script>
+        document.documentElement.classList.add("s7-loading");
+
+        window.s7BootTimer = setTimeout(() => {
+            document.documentElement.classList.remove("s7-loading");
+        }, 8000);
+    </script>
 
     <style>
 
-        /* ==========================================
-           S7 STUDIO — INTERFACE COMPACTA
-        ========================================== */
+        /* ========================================
+           01. IDENTIDADE VISUAL
+        ======================================== */
+
+        :root {
+
+            color-scheme: dark;
+
+            --background: #05070c;
+            --surface: #0b111c;
+            --surface-light: #101a29;
+
+            --primary: #0788ff;
+            --primary-light: #82c5ff;
+
+            --text: #f4f7fc;
+            --muted: #929eb0;
+
+            --border: rgba(148,163,184,.16);
+
+            --font: "DM Sans", Arial, sans-serif;
+            --heading: "Manrope", Arial, sans-serif;
+
+            --portrait-position: 50% 28%;
+            --portrait-scale: 1.08;
+
+            --intro-duration: 5800ms;
+
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            background: var(--background);
+            scroll-behavior: smooth;
+            scrollbar-gutter: stable;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            background: var(--background);
+            color: var(--text);
+
+            font-family: var(--font);
+
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
 
         [hidden] {
             display: none !important;
         }
 
-        /* ==========================================
-           APRESENTAÇÃO DA GALERIA
-        ========================================== */
+        html.s7-loading #site {
+            visibility: hidden;
+        }
 
-        #gallery .s7-compact-hero {
+        h1, h2, h3, p, figure {
+            margin: 0;
+        }
 
-            position: relative;
+        h1, h2, h3 {
+            font-family: var(--heading);
+        }
 
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
             display: block;
+            max-width: 100%;
+        }
 
-            width: 100%;
-            min-height: 0;
-            height: auto;
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
 
-            padding: 24px 28px;
-            margin: 0 0 16px;
+        svg {
+            width: 20px;
+            height: 20px;
 
-            box-sizing: border-box;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
 
-            border: 1px solid rgba(100, 160, 255, .13);
-            border-radius: 14px;
+            flex-shrink: 0;
+        }
 
-            background: linear-gradient(
-                115deg,
-                #0b1220,
-                #0d192b
-            );
+        :focus-visible {
+            outline: 2px solid var(--primary-light);
+            outline-offset: 5px;
+        }
 
-            box-shadow: none;
+        ::selection {
+            background: var(--primary);
+            color: white;
+        }
+
+        .container {
+            width: min(1320px, calc(100% - 100px));
+            margin-inline: auto;
+        }
+
+        .svg-library {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+
+        /* ========================================
+           02. ABERTURA AUDIOVISUAL
+        ======================================== */
+
+        body.intro-active {
+            overflow: hidden;
+        }
+
+        #intro {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
 
             overflow: hidden;
+            isolation: isolate;
 
+            opacity: 1;
+            background: #020305;
+
+            transition: opacity .65s ease;
+
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
         }
 
-        #gallery .s7-compact-hero::before,
-        #gallery .s7-compact-hero::after {
-
-            display: none;
-
-            content: none;
-
+        #intro.is-leaving {
+            opacity: 0;
+            pointer-events: none;
         }
 
-        #gallery .compact-brand {
+        .intro-scene {
+            position: absolute;
+            inset: 0;
+
+            display: grid;
+            place-items: center;
+
+            overflow-y: auto;
+
+            background:
+                radial-gradient(
+                    ellipse at center,
+                    #112238,
+                    #050910 55%,
+                    #020305 90%
+                );
+        }
+
+        #cameraScene {
+            z-index: 1;
+            opacity: 1;
+        }
+
+        #welcomeScene {
+            z-index: 2;
+            opacity: 0;
+
+            transition: opacity .35s ease;
+        }
+
+        #welcomeScene.scene-visible {
+            opacity: 1;
+        }
+
+        .camera-scene-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            gap: 20px;
+
+            padding: 25px 20px 65px;
+
+            text-align: center;
+        }
+
+        .capture-label {
+            color: var(--primary-light);
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 3px;
+
+            animation: textEnter .8s ease both;
+        }
+
+
+        /* ========================================
+           03. SMARTPHONE CINEMATOGRÁFICO
+        ======================================== */
+
+        .mobile-device {
+            position: relative;
+
+            width: min(260px, 65vw, 35vh);
+            aspect-ratio: 9 / 18.5;
+
+            padding: 7px;
+
+            border: 1px solid #526075;
+            border-radius: 35px;
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #344052,
+                    #080c12 35%,
+                    #182333 75%,
+                    #46556a
+                );
+
+            box-shadow:
+                0 35px 90px rgba(0,0,0,.65),
+                0 0 70px rgba(7,136,255,.13);
+
+            animation:
+                deviceEnter 1s cubic-bezier(.2,.7,.2,1) both;
+
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        .mobile-device::before,
+        .mobile-device::after {
+            content: "";
+            position: absolute;
+
+            width: 3px;
+
+            background: #46556a;
+        }
+
+        .mobile-device::before {
+            left: -4px;
+            top: 22%;
+
+            height: 35px;
+
+            border-radius: 3px 0 0 3px;
+        }
+
+        .mobile-device::after {
+            right: -4px;
+            top: 27%;
+
+            height: 48px;
+
+            border-radius: 0 3px 3px 0;
+        }
+
+        .mobile-screen {
+            position: relative;
+
+            width: 100%;
+            height: 100%;
+
+            overflow: hidden;
+            isolation: isolate;
+
+            border-radius: 28px;
+
+            background: #080e17;
+        }
+
+        .mobile-portrait {
+            position: absolute;
+            inset: 0;
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+            object-position: center 25%;
+
+            background:
+                radial-gradient(
+                    ellipse at center,
+                    #203d5b,
+                    #070c14 75%
+                );
+
+            animation: portraitFocus 2s ease both;
+
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        .mobile-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+
+            pointer-events: none;
+
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(0,0,0,.85),
+                    transparent 25%,
+                    transparent 65%,
+                    rgba(0,0,0,.9)
+                );
+        }
+
+        .mobile-notch {
+            position: absolute;
+
+            top: 9px;
+            left: 50%;
+            z-index: 10;
+
+            width: 75px;
+            height: 18px;
+
+            border-radius: 20px;
+
+            background: #020305;
+
+            transform: translateX(-50%);
+        }
+
+        .mobile-notch::after {
+            content: "";
+            position: absolute;
+
+            top: 6px;
+            right: 8px;
+
+            width: 6px;
+            height: 6px;
+
+            border-radius: 50%;
+
+            background: #18324d;
+        }
+
+        .mobile-grid {
+            position: absolute;
+            inset: 65px 12px 85px;
+            z-index: 3;
+
+            opacity: .22;
+
+            pointer-events: none;
+
+            background-image:
+                linear-gradient(
+                    to right,
+                    white 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    to bottom,
+                    white 1px,
+                    transparent 1px
+                );
+
+            background-size: 33.333% 33.333%;
+
+            border-right: 1px solid white;
+            border-bottom: 1px solid white;
+        }
+
+
+        /* ========================================
+           04. INTERFACE DE GRAVAÇÃO
+        ======================================== */
+
+        .camera-top {
+            position: absolute;
+
+            top: 38px;
+            left: 14px;
+            right: 14px;
+            z-index: 5;
 
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
+            justify-content: space-between;
 
-            gap: 9px;
+            gap: 8px;
 
-            margin-bottom: 12px;
+            color: white;
 
-            color: #8bb8eb;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: .8px;
+        }
 
-            font-size: 10px;
-            font-weight: 600;
+        .record-indicator {
+            display: flex;
+            align-items: center;
 
-            line-height: 1.6;
+            gap: 6px;
+        }
 
-            letter-spacing: 1.6px;
+        .record-dot {
+            width: 7px;
+            height: 7px;
+
+            border-radius: 50%;
+
+            background: #ff4055;
+
+            box-shadow: 0 0 10px rgba(255,64,85,.5);
+
+            animation: recordPulse 1.5s ease infinite;
+        }
+
+        .camera-time {
+            position: absolute;
+
+            top: 60px;
+            left: 50%;
+            z-index: 5;
+
+            padding: 4px 8px;
+
+            border-radius: 4px;
+
+            background: rgba(0,0,0,.45);
+            color: white;
+
+            font-family: monospace;
+            font-size: 11px;
+            font-variant-numeric: tabular-nums;
+
+            transform: translateX(-50%);
+        }
+
+
+        /* ========================================
+           05. FOCO AUTOMÁTICO
+        ======================================== */
+
+        .focus-target {
+            position: absolute;
+
+            top: 39%;
+            left: 50%;
+            z-index: 6;
+
+            width: 80px;
+            height: 100px;
+
+            transform: translate(-50%, -50%);
+
+            background:
+                linear-gradient(#f6d76a,#f6d76a)
+                    top left / 17px 2px,
+
+                linear-gradient(#f6d76a,#f6d76a)
+                    top left / 2px 17px,
+
+                linear-gradient(#f6d76a,#f6d76a)
+                    top right / 17px 2px,
+
+                linear-gradient(#f6d76a,#f6d76a)
+                    top right / 2px 17px,
+
+                linear-gradient(#f6d76a,#f6d76a)
+                    bottom left / 17px 2px,
+
+                linear-gradient(#f6d76a,#f6d76a)
+                    bottom left / 2px 17px,
+
+                linear-gradient(#f6d76a,#f6d76a)
+                    bottom right / 17px 2px,
+
+                linear-gradient(#f6d76a,#f6d76a)
+                    bottom right / 2px 17px;
+
+            background-repeat: no-repeat;
+
+            animation: focusLock 1.4s .3s ease both;
+        }
+
+        .focus-target::before,
+        .focus-target::after {
+            content: "";
+
+            position: absolute;
+            top: 50%;
+            left: 50%;
+
+            background: #f6d76a;
+
+            transform: translate(-50%, -50%);
+        }
+
+        .focus-target::before {
+            width: 12px;
+            height: 1px;
+        }
+
+        .focus-target::after {
+            width: 1px;
+            height: 12px;
+        }
+
+
+        /* ========================================
+           06. CONTROLES DA CÂMERA
+        ======================================== */
+
+        .camera-bottom {
+            position: absolute;
+
+            bottom: 17px;
+            left: 0;
+            right: 0;
+            z-index: 8;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            gap: 13px;
+        }
+
+        .camera-modes {
+            display: flex;
+            align-items: center;
+
+            gap: 13px;
+
+            color: #c3cad5;
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: .7px;
+        }
+
+        .camera-modes .active {
+            color: #f6d76a;
+        }
+
+        .camera-controls {
+            width: 100%;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-evenly;
+        }
+
+        .camera-thumbnail {
+            width: 30px;
+            height: 30px;
+
+            overflow: hidden;
+
+            border: 1px solid #a0a9b8;
+            border-radius: 6px;
+        }
+
+        .camera-thumbnail img {
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+        }
+
+        .shutter-button {
+            display: grid;
+            place-items: center;
+
+            width: 46px;
+            height: 46px;
+
+            padding: 4px;
+
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        .shutter-inner {
+            width: 100%;
+            height: 100%;
+
+            border-radius: 50%;
+
+            background: #ff4055;
+
+            transition:
+                transform .25s ease,
+                border-radius .25s ease,
+                background .25s ease;
+        }
+
+        .shutter-button.captured .shutter-inner {
+            transform: scale(.62);
+            border-radius: 6px;
+            background: #ffffff;
+        }
+
+        .camera-switch {
+            display: grid;
+            place-items: center;
+
+            width: 30px;
+            height: 30px;
+
+            border-radius: 50%;
+
+            color: white;
+            background: rgba(255,255,255,.12);
+        }
+
+        .camera-switch svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        .mobile-home-bar {
+            position: absolute;
+
+            bottom: 5px;
+            left: 50%;
+            z-index: 10;
+
+            width: 80px;
+            height: 3px;
+
+            border-radius: 10px;
+
+            background: rgba(255,255,255,.8);
+
+            transform: translateX(-50%);
+        }
+
+        .capture-caption {
+            display: grid;
+            gap: 7px;
+
+            animation: textEnter .8s .4s ease both;
+        }
+
+        .capture-caption strong {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 3px;
+        }
+
+        .capture-caption small {
+            color: var(--muted);
+
+            font-size: 9px;
+            letter-spacing: 2px;
+        }
+
+
+        /* ========================================
+           07. FLASH FOTOGRÁFICO
+
+           Apenas uma captura.
+           Sem repetição ou piscadas contínuas.
+        ======================================== */
+
+        .capture-flash {
+            position: absolute;
+            inset: 0;
+            z-index: 50;
+
+            opacity: 0;
+
+            pointer-events: none;
+
+            background:
+                radial-gradient(
+                    ellipse at center,
+                    #ffffff 0%,
+                    #dcecff 25%,
+                    rgba(178,211,255,.35) 55%,
+                    transparent 95%
+                );
+        }
+
+        .capture-flash.flash-active {
+            animation:
+                photographicFlash .6s ease-out 1 both;
+        }
+
+        @keyframes photographicFlash {
+
+            0% {
+                opacity: 0;
+            }
+
+            20% {
+                opacity: .55;
+            }
+
+            100% {
+                opacity: 0;
+            }
 
         }
 
-        #gallery .compact-brand-dot {
 
+        /* ========================================
+           08. APRESENTAÇÃO DE BOAS-VINDAS
+        ======================================== */
+
+        .welcome-content {
+            width: min(680px, 100%);
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            padding: 30px 25px 85px;
+
+            text-align: center;
+        }
+
+        .welcome-logo-wrap {
+            position: relative;
+
+            display: grid;
+            place-items: center;
+
+            width: 165px;
+            height: 165px;
+
+            margin-bottom: 25px;
+
+            animation: logoEnter .8s ease both;
+        }
+
+        .welcome-logo {
+            position: relative;
+            z-index: 2;
+
+            width: 135px;
+            height: 135px;
+
+            object-fit: contain;
+
+            filter:
+                drop-shadow(
+                    0 0 25px rgba(7,136,255,.25)
+                );
+        }
+
+        .logo-orbit {
+            position: absolute;
+            inset: 0;
+
+            border: 1px solid rgba(7,136,255,.12);
+            border-top-color: var(--primary-light);
+            border-radius: 50%;
+
+            animation: orbitRotate 5s linear infinite;
+        }
+
+        .welcome-eyebrow {
+            color: var(--primary-light);
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 3px;
+
+            animation: textEnter .7s .1s ease both;
+        }
+
+        .welcome-title {
+            margin-top: 16px;
+
+            font-size: clamp(30px, 5vw, 46px);
+            font-weight: 800;
+            letter-spacing: -1.5px;
+
+            animation: textEnter .8s .2s ease both;
+        }
+
+        .welcome-message {
+            max-width: 480px;
+            margin-top: 18px;
+
+            color: #aab7c9;
+
+            font-size: clamp(14px, 2vw, 17px);
+            line-height: 1.85;
+
+            animation: textEnter .8s .35s ease both;
+        }
+
+
+        /* ========================================
+           09. PROGRESSO DA APRESENTAÇÃO
+        ======================================== */
+
+        .intro-progress {
+            position: absolute;
+
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 80;
+
+            height: 2px;
+
+            background: rgba(255,255,255,.07);
+        }
+
+        .intro-progress-bar {
+            width: 0;
+            height: 100%;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    var(--primary),
+                    var(--primary-light)
+                );
+
+            box-shadow: 0 0 12px rgba(7,136,255,.5);
+        }
+
+        .intro-progress-bar.running {
+            animation:
+                introProgress
+                var(--intro-duration)
+                linear forwards;
+        }
+
+        .intro-skip {
+            position: absolute;
+
+            bottom: 22px;
+            right: 25px;
+            z-index: 100;
+
+            display: flex;
+            align-items: center;
+
+            gap: 9px;
+
+            padding: 11px 15px;
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            color: #a5b3c7;
+
+            background: rgba(5,8,18,.75);
+
+            font-size: 11px;
+
+            transition:
+                color .2s ease,
+                border-color .2s ease;
+        }
+
+        .intro-skip:hover {
+            color: white;
+            border-color: var(--primary-light);
+        }
+
+        .intro-skip svg {
+            width: 14px;
+            height: 14px;
+        }
+
+
+        /* ========================================
+           10. PÁGINA INICIAL
+
+           Sem reiniciar a animação após a abertura.
+        ======================================== */
+
+        #site {
+            display: flex;
+            flex-direction: column;
+
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            overflow: hidden;
+
+            opacity: 1;
+
+            background:
+                radial-gradient(
+                    ellipse at 80% 40%,
+                    rgba(7,136,255,.075),
+                    transparent 48%
+                ),
+                var(--background);
+        }
+
+
+        /* ========================================
+           11. CABEÇALHO
+        ======================================== */
+
+        .studio-header {
+            position: relative;
+            z-index: 10;
+
+            border-bottom: 1px solid var(--border);
+
+            background: rgba(5,8,18,.8);
+        }
+
+        .navigation {
+            min-height: 76px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+
+            gap: 13px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+
+            object-fit: contain;
+        }
+
+        .brand-text strong {
+            display: block;
+
+            font-family: var(--heading);
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        .brand-text small {
+            display: block;
+
+            margin-top: 5px;
+
+            color: var(--muted);
+
+            font-size: 8px;
+            letter-spacing: 1.5px;
+        }
+
+        .secure-access {
+            display: flex;
+            align-items: center;
+
+            gap: 8px;
+
+            color: #a3afc0;
+
+            font-size: 12px;
+        }
+
+        .secure-access svg {
+            width: 17px;
+            height: 17px;
+
+            color: #34d399;
+        }
+
+
+        /* ========================================
+           12. HERO PRINCIPAL
+
+           Sempre duas colunas.
+        ======================================== */
+
+        main {
+            flex: 1;
+
+            display: flex;
+            align-items: center;
+
+            min-width: 0;
+        }
+
+        .hero {
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1.2fr)
+                minmax(0, .8fr);
+
+            align-items: center;
+
+            gap: clamp(40px, 7vw, 110px);
+
+            padding-block: 45px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+
+            min-width: 0;
+
+            text-align: left;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+
+            gap: 9px;
+
+            color: var(--primary-light);
+
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+        }
+
+        .eyebrow-dot {
             width: 6px;
             height: 6px;
 
@@ -103,412 +1090,1222 @@
 
             border-radius: 50%;
 
-            background: #0788ff;
+            background: var(--primary);
 
-            box-shadow: 0 0 9px rgba(7, 136, 255, .6);
-
+            box-shadow: 0 0 12px rgba(7,136,255,.65);
         }
 
-        #gallery .compact-headline {
+        .hero-title {
+            margin-top: 27px;
 
-            margin: 0 0 10px;
+            font-size: clamp(42px, 5vw, 75px);
+            font-weight: 800;
+            line-height: 1.12;
+            letter-spacing: -3px;
 
-            color: #f1f5f9;
-
-            font-size: clamp(19px, 2.4vw, 28px);
-
-            font-weight: 600;
-
-            line-height: 1.4;
-
-            letter-spacing: -.65px;
-
+            overflow-wrap: break-word;
         }
 
-        #gallery .compact-author {
+        .hero-title span {
+            display: block;
 
-            display: flex;
-            align-items: baseline;
-            flex-wrap: wrap;
+            color: var(--primary-light);
 
-            gap: 6px;
+            background:
+                linear-gradient(
+                    110deg,
+                    #a3d4ff,
+                    #0788ff
+                );
 
-            margin: 0;
-
-            color: #8493a8;
-
-            font-size: 12px;
-
-            line-height: 1.6;
-
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
-        #gallery .compact-author strong {
+        .hero-description {
+            max-width: 530px;
 
-            color: #dce7f6;
+            margin-top: 26px;
 
-            font-size: 14px;
+            color: #a0acbd;
 
-            font-weight: 500;
-
-            letter-spacing: .2px;
-
+            font-size: 17px;
+            line-height: 1.85;
         }
 
-        /* ==========================================
-           RECURSOS DA GALERIA
-        ========================================== */
-
-        #gallery .compact-features {
-
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-
-            gap: 12px 24px;
-
-            margin-top: 18px;
-            padding-top: 16px;
-
-            border-top: 1px solid rgba(148, 163, 184, .12);
-
+        .hero-actions {
+            margin-top: 32px;
         }
 
-        #gallery .compact-feature {
-
+        .button-primary {
             display: inline-flex;
             align-items: center;
+            justify-content: center;
 
-            gap: 7px;
+            gap: 28px;
 
-            padding: 0;
+            min-height: 58px;
 
-            color: #a5b3c6;
+            padding: 16px 27px;
 
-            font-size: 11px;
+            border: 1px solid transparent;
+            border-radius: 9px;
 
-            font-weight: 500;
+            color: white;
 
-            line-height: 1.5;
+            background:
+                linear-gradient(
+                    120deg,
+                    #0788ff,
+                    #0568d8
+                );
 
-            background: transparent;
+            font-size: 14px;
+            font-weight: 700;
 
-            border: none;
+            box-shadow:
+                0 10px 35px rgba(7,136,255,.17);
+
+            transition:
+                transform .25s ease,
+                box-shadow .25s ease;
+        }
+
+        @media (hover: hover) {
+
+            .button-primary:hover {
+                transform: translateY(-3px);
+
+                box-shadow:
+                    0 15px 40px rgba(7,136,255,.28);
+            }
+
+            .button-primary:hover svg {
+                transform: translateX(4px);
+            }
 
         }
 
-        #gallery .compact-feature svg {
+        .button-primary svg {
+            transition: transform .25s ease;
+        }
 
+        .access-note {
+            display: flex;
+            align-items: center;
+
+            gap: 8px;
+
+            margin-top: 20px;
+
+            color: var(--muted);
+
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .access-note svg {
             width: 15px;
             height: 15px;
 
-            flex-shrink: 0;
-
-            color: #80b5ee;
-
-            stroke-linecap: round;
-            stroke-linejoin: round;
-
+            color: var(--primary-light);
         }
 
-        /* ==========================================
-           AVISO DE DISPONIBILIDADE
-        ========================================== */
 
-        #gallery .collection-expiration {
+        /* ========================================
+           13. PUBLICAÇÃO ESTILO INSTAGRAM
+        ======================================== */
 
+        .hero-visual {
+            position: relative;
+
+            width: 100%;
+            max-width: 445px;
+            min-width: 0;
+
+            margin-inline: auto;
+        }
+
+        .media-post {
+            position: relative;
+
+            width: 100%;
+
+            overflow: hidden;
+
+            border: 1px solid var(--border);
+            border-radius: 16px;
+
+            background: #0a1019;
+
+            box-shadow:
+                0 25px 80px rgba(0,0,0,.4),
+                0 0 50px rgba(7,136,255,.035);
+
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        .post-header {
             display: flex;
-            align-items: flex-start;
+            align-items: center;
+            justify-content: space-between;
 
             gap: 12px;
 
-            margin: 0 0 24px;
-            padding: 14px 18px;
-
-            border: 1px solid rgba(245, 158, 11, .20);
-            border-left: 2px solid #eab75c;
-
-            border-radius: 10px;
-
-            background: rgba(245, 158, 11, .035);
-
+            padding: 14px 16px;
         }
 
-        #gallery .expiration-icon {
+        .post-profile {
+            display: flex;
+            align-items: center;
 
-            display: grid;
-            place-items: center;
+            gap: 11px;
 
-            width: 30px;
-            height: 30px;
+            min-width: 0;
+        }
+
+        .post-avatar {
+            flex-shrink: 0;
+
+            width: 41px;
+            height: 41px;
+
+            padding: 2px;
+
+            border-radius: 50%;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #0788ff,
+                    #82c5ff,
+                    #17344f
+                );
+        }
+
+        .post-avatar img {
+            width: 100%;
+            height: 100%;
+
+            border: 2px solid #0a1019;
+            border-radius: 50%;
+
+            object-fit: cover;
+            object-position: center 20%;
+
+            background: #101b2b;
+        }
+
+        .post-profile-info {
+            min-width: 0;
+        }
+
+        .post-profile-info strong {
+            display: block;
+
+            color: #f4f7fc;
+
+            font-size: 12px;
+            font-weight: 700;
+
+            overflow-wrap: anywhere;
+        }
+
+        .post-profile-info small {
+            display: block;
+
+            margin-top: 4px;
+
+            color: var(--muted);
+
+            font-size: 9px;
+            letter-spacing: .4px;
+
+            overflow-wrap: anywhere;
+        }
+
+        .post-label {
+            display: flex;
+            align-items: center;
+
+            gap: 5px;
+
+            color: var(--muted);
+
+            font-size: 8px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .post-label::before {
+            content: "";
+
+            width: 5px;
+            height: 5px;
 
             flex-shrink: 0;
 
-            border-radius: 8px;
+            border-radius: 50%;
 
-            background: rgba(245, 158, 11, .08);
+            background: var(--primary-light);
+        }
 
-            color: #eab75c;
+
+        /* ========================================
+           14. FOTOGRAFIA NO FORMATO 4:5
+        ======================================== */
+
+        .post-image {
+            position: relative;
+
+            width: 100%;
+            aspect-ratio: 4 / 5;
+
+            overflow: hidden;
+            isolation: isolate;
+
+            background:
+                radial-gradient(
+                    ellipse at 50% 35%,
+                    #284867,
+                    #0c1827 50%,
+                    #04070d 90%
+                );
+        }
+
+        .portrait-background {
+            position: absolute;
+            inset: -20px;
+            z-index: 0;
+
+            width: calc(100% + 40px);
+            height: calc(100% + 40px);
+
+            max-width: none;
+
+            object-fit: cover;
+            object-position: var(--portrait-position);
+
+            filter: blur(35px) brightness(.45);
+
+            opacity: .45;
+
+            transform: scale(1.15);
+        }
+
+        .hero-portrait {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+            object-position: var(--portrait-position);
+
+            transform: scale(var(--portrait-scale));
+
+            transition: transform .9s ease;
+
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+
+        @media (hover: hover) {
+
+            .media-post:hover .hero-portrait {
+                transform:
+                    scale(calc(var(--portrait-scale) + .035));
+            }
 
         }
 
-        #gallery .expiration-icon svg {
+        .portrait-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
 
-            width: 17px;
-            height: 17px;
+            pointer-events: none;
 
+            background:
+                linear-gradient(
+                    180deg,
+                    rgba(0,0,0,.32),
+                    transparent 24%,
+                    transparent 40%,
+                    rgba(3,6,12,.22) 60%,
+                    rgba(3,6,12,.85) 88%,
+                    rgba(3,6,12,.98) 100%
+                );
         }
 
-        #gallery .expiration-content {
+        .portrait-top {
+            position: absolute;
 
-            flex: 1;
+            top: 20px;
+            left: 21px;
+            right: 21px;
+            z-index: 3;
 
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .portrait-logo {
+            width: 43px;
+            height: 43px;
+
+            object-fit: contain;
+
+            filter:
+                drop-shadow(
+                    0 3px 12px rgba(0,0,0,.4)
+                );
+        }
+
+        .portrait-index {
+            color: rgba(255,255,255,.8);
+
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+
+
+        /* ========================================
+           15. IDENTIDADE SOBRE A FOTOGRAFIA
+        ======================================== */
+
+        .portrait-credit {
+            position: absolute;
+
+            left: 25px;
+            right: 25px;
+            bottom: 27px;
+            z-index: 4;
+
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+
+            text-align: left;
+        }
+
+        .portrait-credit .production {
+            margin-bottom: 9px;
+
+            color: #b9d6ee;
+
+            font-size: clamp(7px, 1vw, 9px);
+            font-weight: 600;
+            letter-spacing: 2.1px;
+            line-height: 1.6;
+        }
+
+        .portrait-credit .author-name {
+            color: white;
+
+            font-family: var(--heading);
+            font-size: clamp(27px, 3.2vw, 45px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -1.8px;
+
+            text-shadow:
+                0 3px 20px rgba(0,0,0,.2);
+        }
+
+        .portrait-credit .author-name span {
+            display: block;
+        }
+
+        .portrait-credit .profession {
+            display: flex;
+            align-items: center;
+
+            gap: 8px;
+
+            margin-top: 13px;
+
+            color: var(--primary-light);
+
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+        }
+
+        .profession::before {
+            content: "";
+
+            width: 23px;
+            height: 1px;
+
+            flex-shrink: 0;
+
+            background: var(--primary-light);
+        }
+
+
+        /* ========================================
+           16. LEGENDA DA PUBLICAÇÃO
+        ======================================== */
+
+        .post-caption {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 15px;
+
+            padding: 17px 18px;
+        }
+
+        .post-caption > div {
             min-width: 0;
-
         }
 
-        #gallery .expiration-content h3 {
+        .post-caption strong {
+            display: block;
 
-            margin: 0 0 5px;
+            color: #f1f5f9;
 
-            color: #eab75c;
+            font-family: var(--heading);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: -.3px;
 
-            font-size: 12px;
-
-            font-weight: 600;
-
+            overflow-wrap: break-word;
         }
 
-        #gallery .expiration-content p {
+        .post-caption small {
+            display: block;
 
-            margin: 0;
+            margin-top: 5px;
 
-            color: #aeb8c9;
+            color: var(--muted);
 
-            font-size: 12px;
-
-            line-height: 1.7;
-
+            font-size: 10px;
         }
 
-        #gallery .expiration-content strong {
+        .post-caption-icon {
+            display: grid;
+            place-items: center;
 
-            color: #e8c78d;
+            width: 37px;
+            height: 37px;
 
-            font-weight: 600;
+            flex-shrink: 0;
 
+            border: 1px solid var(--border);
+            border-radius: 10px;
+
+            color: var(--primary-light);
         }
 
-        /* Ocultar aviso na área administrativa */
-
-        #admin:not([hidden]) ~ #gallery .collection-expiration {
-
-            display: none;
-
+        .post-caption-icon svg {
+            width: 19px;
+            height: 19px;
         }
 
-        /* ==========================================
-           TÍTULO DA BIBLIOTECA
-        ========================================== */
 
-        #gallery .compact-library-toolbar {
+        /* ========================================
+           17. RODAPÉ
+        ======================================== */
+
+        .studio-footer {
+            border-top: 1px solid var(--border);
+        }
+
+        .footer-content {
+            min-height: 70px;
 
             display: flex;
             align-items: center;
             justify-content: space-between;
 
-            flex-wrap: wrap;
+            gap: 20px;
 
-            gap: 12px;
+            padding-block: 18px;
 
-            margin: 0 0 18px;
-
-        }
-
-        #gallery .compact-library-label {
-
-            display: block;
-
-            margin-bottom: 5px;
-
-            color: #7186a2;
-
-            font-size: 9px;
-
-            font-weight: 600;
-
-            letter-spacing: 1.8px;
-
-        }
-
-        #gallery .compact-library-toolbar #galleryTitle {
-
-            margin: 0;
-
-            color: #f1f5f9;
-
-            font-size: 21px;
-
-            font-weight: 600;
-
-            line-height: 1.4;
-
-            letter-spacing: -.5px;
-
-        }
-
-        #gallery .compact-view {
-
-            display: inline-flex;
-            align-items: center;
-
-            gap: 7px;
-
-            padding: 8px 12px;
-
-            border: 1px solid rgba(148, 163, 184, .13);
-            border-radius: 8px;
-
-            background: #0b1220;
-
-            color: #8b9bb1;
+            color: var(--muted);
 
             font-size: 11px;
+        }
+
+        .footer-content strong {
+            color: #c4cfdd;
+
+            font-weight: 600;
+        }
+
+
+        /* ========================================
+           18. ANIMAÇÕES
+        ======================================== */
+
+        @keyframes deviceEnter {
+
+            from {
+                opacity: 0;
+
+                transform:
+                    translateY(35px)
+                    scale(.88)
+                    rotate(-7deg);
+            }
+
+            to {
+                opacity: 1;
+
+                transform:
+                    translateY(0)
+                    scale(1)
+                    rotate(0);
+            }
 
         }
 
-        #gallery .compact-view svg {
+        @keyframes portraitFocus {
 
-            width: 14px;
-            height: 14px;
+            from {
+                filter: blur(12px) brightness(.6);
+                transform: scale(1.16);
+            }
 
-            color: #80b5ee;
+            to {
+                filter: blur(0) brightness(1);
+                transform: scale(1.05);
+            }
 
         }
 
-        /* ==========================================
-           ASSINATURA PROFISSIONAL
-        ========================================== */
+        @keyframes focusLock {
 
-        .studio-footer .footer-author {
+            from {
+                opacity: 0;
 
-            display: block;
+                transform:
+                    translate(-50%, -50%)
+                    scale(1.5);
+            }
 
-            margin-top: 5px;
+            to {
+                opacity: 1;
 
-            color: #a5b3c6;
-
-            font-size: 11px;
+                transform:
+                    translate(-50%, -50%)
+                    scale(1);
+            }
 
         }
 
-        /* ==========================================
-           RESPONSIVIDADE
-        ========================================== */
+        @keyframes recordPulse {
 
-        @media (max-width: 600px) {
-
-            #gallery .s7-compact-hero {
-
-                padding: 18px 16px;
-
-                border-radius: 12px;
-
-                margin-bottom: 12px;
-
+            0%, 100% {
+                opacity: 1;
             }
 
-            #gallery .compact-brand {
-
-                font-size: 9px;
-
-                letter-spacing: 1px;
-
-                margin-bottom: 10px;
-
+            50% {
+                opacity: .45;
             }
 
-            #gallery .compact-headline {
+        }
 
-                font-size: 20px;
+        @keyframes logoEnter {
 
-                line-height: 1.4;
-
-                letter-spacing: -.4px;
-
+            from {
+                opacity: 0;
+                transform: scale(.85);
+                filter: blur(7px);
             }
 
-            #gallery .compact-author {
-
-                font-size: 11px;
-
+            to {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0);
             }
 
-            #gallery .compact-author strong {
+        }
 
-                font-size: 13px;
+        @keyframes textEnter {
 
+            from {
+                opacity: 0;
+                transform: translateY(12px);
             }
 
-            #gallery .compact-features {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
 
-                display: grid;
+        }
 
+        @keyframes orbitRotate {
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+        @keyframes introProgress {
+
+            to {
+                width: 100%;
+            }
+
+        }
+
+
+        /* ========================================
+           19. RESPONSIVIDADE — TABLETS
+        ======================================== */
+
+        @media (max-width: 1100px) {
+
+            .container {
+                width: calc(100% - 60px);
+            }
+
+            .hero {
+                gap: 40px;
+            }
+
+            .hero-title {
+                font-size: clamp(36px, 5vw, 60px);
+                letter-spacing: -2px;
+            }
+
+            .portrait-credit .author-name {
+                font-size: 34px;
+            }
+
+        }
+
+
+        /* ========================================
+           20. RESPONSIVIDADE HORIZONTAL
+
+           Texto e publicação sempre lado a lado.
+           Nenhuma coluna passa para baixo.
+        ======================================== */
+
+        @media (max-width: 780px) {
+
+            .container {
+                width: calc(100% - 36px);
+            }
+
+            .navigation {
+                min-height: 68px;
+            }
+
+            .hero {
                 grid-template-columns:
-                    repeat(2, minmax(0, 1fr));
+                    minmax(0, 1.1fr)
+                    minmax(0, .9fr);
 
-                gap: 12px 8px;
+                align-items: center;
 
-                margin-top: 14px;
-                padding-top: 14px;
+                gap: clamp(12px, 3vw, 30px);
 
+                padding-block: 35px;
             }
 
-            #gallery .compact-feature {
+            .hero-content {
+                min-width: 0;
 
-                font-size: 10px;
+                text-align: left;
+            }
+
+            .eyebrow {
+                font-size: clamp(7px, 1.4vw, 10px);
+                letter-spacing: .7px;
+
+                gap: 5px;
+            }
+
+            .eyebrow-dot {
+                width: 5px;
+                height: 5px;
+            }
+
+            .hero-title {
+                margin-top: 16px;
+
+                font-size: clamp(20px, 4.8vw, 42px);
+                line-height: 1.15;
+                letter-spacing: -.9px;
+            }
+
+            .hero-description {
+                margin-top: 16px;
+                margin-inline: 0;
+
+                font-size: clamp(11px, 2.1vw, 16px);
+                line-height: 1.65;
+            }
+
+            .hero-actions {
+                margin-top: 20px;
+            }
+
+            .button-primary {
+                width: 100%;
+                min-height: 44px;
+
+                padding: 10px 8px;
 
                 gap: 6px;
 
+                font-size: clamp(10px, 1.9vw, 14px);
+
+                text-align: center;
             }
 
-            #gallery .compact-feature svg {
-
+            .button-primary svg {
                 width: 14px;
                 height: 14px;
-
             }
 
-            #gallery .collection-expiration {
+            .access-note {
+                justify-content: flex-start;
+                align-items: flex-start;
 
-                padding: 12px;
+                margin-top: 12px;
 
-                gap: 10px;
+                font-size: clamp(9px, 1.6vw, 12px);
+                line-height: 1.5;
 
-                margin-bottom: 20px;
-
+                gap: 5px;
             }
 
-            #gallery .expiration-content p {
-
-                font-size: 11px;
-
+            .access-note svg {
+                width: 12px;
+                height: 12px;
             }
 
-            #gallery .compact-library-toolbar #galleryTitle {
+            .hero-visual {
+                width: 100%;
+                max-width: 445px;
+                min-width: 0;
 
-                font-size: 18px;
+                margin-inline: auto;
+            }
 
+            .media-post {
+                width: 100%;
+
+                border-radius: 10px;
+            }
+
+            .post-header {
+                padding: 8px;
+
+                gap: 5px;
+
+                flex-wrap: wrap;
+            }
+
+            .post-profile {
+                gap: 5px;
+
+                min-width: 0;
+            }
+
+            .post-avatar {
+                width: clamp(22px, 4.5vw, 36px);
+                height: clamp(22px, 4.5vw, 36px);
+            }
+
+            .post-profile-info strong {
+                font-size: clamp(8px, 1.6vw, 12px);
+            }
+
+            .post-profile-info small {
+                font-size: clamp(7px, 1.1vw, 9px);
+
+                letter-spacing: 0;
+                line-height: 1.4;
+            }
+
+            .post-label {
+                font-size: 7px;
+                letter-spacing: .3px;
+            }
+
+            .post-image {
+                width: 100%;
+
+                aspect-ratio: 4 / 5;
+            }
+
+            .portrait-top {
+                top: 8px;
+                left: 8px;
+                right: 8px;
+            }
+
+            .portrait-logo {
+                width: clamp(20px, 4vw, 35px);
+                height: clamp(20px, 4vw, 35px);
+            }
+
+            .portrait-index {
+                font-size: 7px;
+                letter-spacing: .5px;
+            }
+
+            .portrait-credit {
+                left: 9px;
+                right: 9px;
+                bottom: 10px;
+            }
+
+            .portrait-credit .production {
+                margin-bottom: 5px;
+
+                font-size: clamp(6px, 1vw, 8px);
+                letter-spacing: .5px;
+                line-height: 1.5;
+            }
+
+            .portrait-credit .author-name {
+                font-size: clamp(16px, 3.6vw, 34px);
+                line-height: 1.05;
+                letter-spacing: -.5px;
+            }
+
+            .portrait-credit .profession {
+                margin-top: 6px;
+
+                font-size: clamp(6px, 1.1vw, 8px);
+                letter-spacing: .6px;
+
+                gap: 4px;
+            }
+
+            .profession::before {
+                width: 9px;
+            }
+
+            .post-caption {
+                padding: 9px;
+
+                gap: 5px;
+            }
+
+            .post-caption strong {
+                font-size: clamp(9px, 1.8vw, 15px);
+                letter-spacing: -.2px;
+            }
+
+            .post-caption small {
+                margin-top: 3px;
+
+                font-size: clamp(7px, 1.3vw, 10px);
+                line-height: 1.4;
+            }
+
+            .post-caption-icon {
+                width: 23px;
+                height: 23px;
+
+                border-radius: 5px;
+            }
+
+            .post-caption-icon svg {
+                width: 12px;
+                height: 12px;
+            }
+
+            .footer-content {
+                flex-direction: row;
+                justify-content: space-between;
+
+                gap: 12px;
+
+                font-size: 9px;
+
+                text-align: left;
             }
 
         }
 
-        @media (max-width: 340px) {
 
-            #gallery .compact-features {
+        /* ========================================
+           21. CELULARES — ATÉ 480PX
+        ======================================== */
 
-                grid-template-columns: 1fr;
+        @media (max-width: 480px) {
 
+            .container {
+                width: calc(100% - 24px);
+            }
+
+            .navigation {
+                min-height: 65px;
+
+                gap: 10px;
+            }
+
+            .brand {
+                gap: 9px;
+            }
+
+            .brand-logo {
+                width: 40px;
+                height: 40px;
+            }
+
+            .brand-text strong {
+                font-size: 14px;
+                letter-spacing: 1px;
+            }
+
+            .brand-text small {
+                font-size: 7px;
+                letter-spacing: .8px;
+            }
+
+            .secure-access {
+                font-size: 10px;
+
+                gap: 5px;
+            }
+
+            .secure-access svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            .hero {
+                grid-template-columns:
+                    minmax(0, 1.05fr)
+                    minmax(0, .95fr);
+
+                gap: 12px;
+
+                padding-block: 30px;
+            }
+
+            .hero-title {
+                font-size: clamp(19px, 5.2vw, 25px);
+
+                margin-top: 13px;
+
+                letter-spacing: -.7px;
+            }
+
+            .hero-description {
+                font-size: 11px;
+                line-height: 1.6;
+
+                margin-top: 13px;
+            }
+
+            .hero-actions {
+                margin-top: 16px;
+            }
+
+            .button-primary {
+                padding: 10px 6px;
+
+                font-size: 10px;
+
+                gap: 5px;
+            }
+
+            .post-header {
+                padding: 7px;
+
+                gap: 4px;
+            }
+
+            .post-avatar {
+                width: 24px;
+                height: 24px;
+            }
+
+            .post-profile-info strong {
+                font-size: 9px;
+            }
+
+            .post-profile-info small {
+                font-size: 7px;
+            }
+
+            .post-caption {
+                padding: 7px;
+            }
+
+            .portrait-credit {
+                left: 7px;
+                right: 7px;
+                bottom: 9px;
+            }
+
+            .portrait-credit .author-name {
+                font-size: clamp(15px, 4.3vw, 23px);
+            }
+
+            .portrait-credit .production {
+                font-size: 6px;
+                letter-spacing: .3px;
+            }
+
+            .portrait-credit .profession {
+                font-size: 6px;
+                letter-spacing: .4px;
+            }
+
+            .footer-content {
+                font-size: 8px;
+            }
+
+            .welcome-logo-wrap {
+                width: 140px;
+                height: 140px;
+            }
+
+            .welcome-logo {
+                width: 115px;
+                height: 115px;
+            }
+
+            .intro-skip {
+                right: 15px;
+                bottom: 15px;
+            }
+
+            .capture-label {
+                font-size: 8px;
+                letter-spacing: 2px;
+            }
+
+        }
+
+
+        /* ========================================
+           22. CELULARES MENORES
+        ======================================== */
+
+        @media (max-width: 360px) {
+
+            .container {
+                width: calc(100% - 20px);
+            }
+
+            .hero {
+                grid-template-columns:
+                    minmax(0, 1.05fr)
+                    minmax(0, .95fr);
+
+                gap: 8px;
+            }
+
+            .hero-title {
+                font-size: 18px;
+            }
+
+            .hero-description {
+                font-size: 10px;
+            }
+
+            .button-primary {
+                font-size: 9px;
+            }
+
+            .access-note {
+                font-size: 9px;
+            }
+
+            .portrait-credit .author-name {
+                font-size: 15px;
+            }
+
+            .portrait-credit .production {
+                font-size: 5.5px;
+            }
+
+            .post-caption-icon {
+                width: 19px;
+                height: 19px;
+            }
+
+        }
+
+
+        /* ========================================
+           23. TELAS COM POUCA ALTURA
+        ======================================== */
+
+        @media (max-height: 650px) {
+
+            .mobile-device {
+                width: min(220px, 60vw, 31vh);
+            }
+
+            .camera-scene-content {
+                gap: 12px;
+            }
+
+            .camera-bottom {
+                gap: 7px;
+            }
+
+            .shutter-button {
+                width: 34px;
+                height: 34px;
+            }
+
+            .camera-thumbnail,
+            .camera-switch {
+                width: 24px;
+                height: 24px;
+            }
+
+            .focus-target {
+                width: 60px;
+                height: 75px;
+            }
+
+            .welcome-logo-wrap {
+                width: 115px;
+                height: 115px;
+
+                margin-bottom: 15px;
+            }
+
+            .welcome-logo {
+                width: 95px;
+                height: 95px;
+            }
+
+        }
+
+
+        /* ========================================
+           24. ACESSIBILIDADE
+        ======================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+            }
+
+            .capture-flash {
+                display: none !important;
             }
 
         }
@@ -519,1374 +2316,1389 @@
 
 <body>
 
-    <!-- ======================================
+    <!-- ========================================
          BIBLIOTECA DE ÍCONES
-    ======================================= -->
+    ======================================== -->
 
-    <svg
-        xmlns="http://www.w3.org/2000/svg"
-        style="display:none"
-        aria-hidden="true"
-    >
+    <svg class="svg-library"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true">
 
-        <symbol id="icon-user" viewBox="0 0 24 24">
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
-        </symbol>
+        <symbol id="icon-arrow" viewBox="0 0 24 24">
 
-        <symbol id="icon-lock" viewBox="0 0 24 24">
-            <rect x="4" y="10" width="16" height="11" rx="2"/>
-            <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-        </symbol>
+            <path d="M4 12h16m-6-6 6 6-6 6"/>
 
-        <symbol id="icon-folder" viewBox="0 0 24 24">
-            <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-        </symbol>
-
-        <symbol id="icon-upload" viewBox="0 0 24 24">
-            <path d="M12 16V3M7 8l5-5 5 5"/>
-            <path d="M3 16v3a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/>
-        </symbol>
-
-        <symbol id="icon-image" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="3"/>
-            <circle cx="8.5" cy="8.5" r="1.5"/>
-            <path d="m21 15-5-5L5 21"/>
-        </symbol>
-
-        <symbol id="icon-video" viewBox="0 0 24 24">
-            <rect x="3" y="5" width="13" height="14" rx="3"/>
-            <path d="m16 10 5-3v10l-5-3"/>
-        </symbol>
-
-        <symbol id="icon-play" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="m10 8 6 4-6 4z"/>
-        </symbol>
-
-        <symbol id="icon-media" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="18" height="18" rx="3"/>
-            <path d="m10 8 6 4-6 4z"/>
-        </symbol>
-
-        <symbol id="icon-download" viewBox="0 0 24 24">
-            <path d="M12 3v12"/>
-            <path d="m7 10 5 5 5-5"/>
-            <path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
-        </symbol>
-
-        <symbol id="icon-grid" viewBox="0 0 24 24">
-            <rect x="3" y="3" width="7" height="7" rx="1"/>
-            <rect x="14" y="3" width="7" height="7" rx="1"/>
-            <rect x="3" y="14" width="7" height="7" rx="1"/>
-            <rect x="14" y="14" width="7" height="7" rx="1"/>
-        </symbol>
-
-        <symbol id="icon-close" viewBox="0 0 24 24">
-            <path d="m6 6 12 12M18 6 6 18"/>
-        </symbol>
-
-        <symbol id="icon-logout" viewBox="0 0 24 24">
-            <path d="M10 17l5-5-5-5M15 12H3"/>
-            <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
         </symbol>
 
         <symbol id="icon-shield" viewBox="0 0 24 24">
+
             <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
             <path d="m9 12 2 2 4-4"/>
+
         </symbol>
 
-        <symbol id="icon-clock" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M12 7v5l3 2"/>
+        <symbol id="icon-mobile" viewBox="0 0 24 24">
+
+            <rect x="6" y="2" width="12" height="20" rx="3"/>
+
+            <path d="M10 5h4M11 19h2"/>
+
+        </symbol>
+
+        <symbol id="icon-switch" viewBox="0 0 24 24">
+
+            <path d="M20 7v5h-5M4 17v-5h5"/>
+
+            <path d="M5 9a8 8 0 0 1 14-3l1 6M19 15a8 8 0 0 1-14 3l-1-6"/>
+
         </symbol>
 
     </svg>
 
-    <!-- ======================================
-         FUNDO AMBIENTE
-    ======================================= -->
 
-    <div
-        class="ambient-light ambient-light-one"
-        aria-hidden="true">
-    </div>
+    <!-- ========================================
+         ABERTURA CINEMATOGRÁFICA
+    ======================================== -->
 
-    <div
-        class="ambient-light ambient-light-two"
-        aria-hidden="true">
-    </div>
+    <section id="intro"
+             aria-label="Apresentação S7 Studio"
+             hidden>
 
-    <!-- ======================================
-         CABEÇALHO
-    ======================================= -->
+        <!-- CENA 01 — MOBILE FILMMAKING -->
 
-    <header class="studio-header">
+        <div id="cameraScene"
+             class="intro-scene camera-scene"
+             aria-hidden="true">
 
-        <div class="brand">
+            <div class="camera-scene-content">
 
-            <img
-                class="brand-logo"
-                src="/logo.webp"
-                alt="S7 Studio"
-            >
+                <span class="capture-label">
 
-            <div class="brand-text">
+                    S7 STUDIO / MOBILE FILMMAKING
 
-                <strong>S7 STUDIO</strong>
+                </span>
 
-                <small>PRIVATE MEDIA GALLERY</small>
+                <div class="mobile-device">
 
-            </div>
+                    <div class="mobile-screen">
 
-        </div>
+                        <img
+                            src="/sarah.png"
+                            class="mobile-portrait"
+                            alt=""
+                            fetchpriority="high">
 
-        <div class="header-actions">
+                        <div class="mobile-overlay"></div>
 
-            <span class="secure-access">
+                        <div class="mobile-grid"></div>
 
-                <svg
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    aria-hidden="true"
-                >
-                    <use href="#icon-shield"/>
-                </svg>
+                        <div class="mobile-notch"></div>
 
-                Acesso privado
+                        <div class="camera-top">
 
-            </span>
+                            <span class="record-indicator">
 
-            <button
-                id="logout"
-                class="button-secondary"
-                type="button"
-                hidden
-            >
+                                <span class="record-dot"></span>
 
-                <svg
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    aria-hidden="true"
-                >
-                    <use href="#icon-logout"/>
-                </svg>
+                                REC
 
-                Sair
+                            </span>
 
-            </button>
+                            <span>VIDEO · AUTO</span>
 
-        </div>
+                        </div>
 
-    </header>
+                        <div id="cameraTime"
+                             class="camera-time">
 
-    <!-- ======================================
-         CONTEÚDO PRINCIPAL
-    ======================================= -->
+                            00:00:00
 
-    <main class="studio-main">
+                        </div>
 
-        <!-- NOTIFICAÇÕES -->
+                        <div class="focus-target"></div>
 
-        <p
-            id="status"
-            class="studio-toast"
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-        ></p>
+                        <div class="camera-bottom">
 
-        <!-- ==================================
-             AUTENTICAÇÃO
-        =================================== -->
+                            <div class="camera-modes">
 
-        <section id="login" class="panel login-panel">
+                                <span>FOTO</span>
 
-            <div class="login-brand">
+                                <span class="active">
 
-                <img
-                    src="/logo.webp"
-                    alt="S7 Studio"
-                >
+                                    VÍDEO
 
-            </div>
+                                </span>
 
-            <span class="eyebrow">
+                                <span>CINEMA</span>
 
-                PRIVATE MEDIA GALLERY
+                            </div>
 
-            </span>
+                            <div class="camera-controls">
 
-            <h1>
+                                <div class="camera-thumbnail">
 
-                Suas histórias.<br>
+                                    <img src="/sarah.png" alt="">
 
-                <span>Suas memórias.</span>
+                                </div>
 
-            </h1>
+                                <div id="shutterButton"
+                                     class="shutter-button">
 
-            <p class="login-description">
+                                    <span class="shutter-inner"></span>
 
-                Acesse suas fotografias e produções
-                audiovisuais em uma galeria exclusiva.
+                                </div>
 
-            </p>
+                                <div class="camera-switch">
 
-            <form id="loginForm">
+                                    <svg>
 
-                <!-- USUÁRIO -->
+                                        <use href="#icon-switch"/>
 
-                <div class="field">
+                                    </svg>
 
-                    <label for="loginUsername">
+                                </div>
 
-                        Usuário
+                            </div>
 
-                    </label>
+                        </div>
 
-                    <div class="input-wrapper">
-
-                        <svg
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <use href="#icon-user"/>
-                        </svg>
-
-                        <input
-                            id="loginUsername"
-                            name="username"
-                            type="text"
-                            placeholder="Seu usuário"
-                            autocomplete="username"
-                            autocapitalize="none"
-                            spellcheck="false"
-                            required
-                        >
+                        <div class="mobile-home-bar"></div>
 
                     </div>
 
                 </div>
 
-                <!-- SENHA -->
+                <div class="capture-caption">
 
-                <div class="field">
+                    <strong>
 
-                    <label for="loginPassword">
+                        Produção & Direção Audiovisual
 
-                        Senha
+                    </strong>
 
-                    </label>
-
-                    <div class="input-wrapper">
-
-                        <svg
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <use href="#icon-lock"/>
-                        </svg>
-
-                        <input
-                            id="loginPassword"
-                            name="password"
-                            type="password"
-                            placeholder="Sua senha"
-                            autocomplete="current-password"
-                            required
-                        >
-
-                    </div>
+                    <small>BY SARAH OLIVEIRA</small>
 
                 </div>
 
-                <button
-                    class="button-primary login-button"
-                    type="submit"
-                >
+            </div>
 
-                    Acessar minha coleção
+        </div>
 
-                </button>
 
-            </form>
+        <!-- FLASH FOTOGRÁFICO -->
 
-            <div class="login-footer">
+        <div id="captureFlash"
+             class="capture-flash"
+             aria-hidden="true">
+        </div>
 
-                Acesso exclusivo para clientes S7 Studio.
+
+        <!-- CENA 02 — BOAS-VINDAS -->
+
+        <div id="welcomeScene"
+             class="intro-scene"
+             hidden>
+
+            <div class="welcome-content">
+
+                <div class="welcome-logo-wrap">
+
+                    <div class="logo-orbit"
+                         aria-hidden="true">
+                    </div>
+
+                    <img
+                        src="/logo.png"
+                        class="welcome-logo"
+                        alt="S7 Studio">
+
+                </div>
+
+                <span class="welcome-eyebrow">
+
+                    PRIVATE MEDIA GALLERY
+
+                </span>
+
+                <h2 class="welcome-title">
+
+                    Seja bem-vindo.
+
+                </h2>
+
+                <p class="welcome-message">
+
+                    Você está prestes a reviver histórias,
+                    emoções e momentos que merecem
+                    permanecer além do instante.
+
+                </p>
 
             </div>
 
-        </section>
+        </div>
 
-        <!-- ==================================
-             PAINEL ADMINISTRATIVO
-        =================================== -->
 
-        <section id="admin" hidden>
+        <!-- PROGRESSO -->
 
-            <div class="section-heading">
+        <div class="intro-progress"
+             aria-hidden="true">
 
-                <div>
+            <div id="introProgress"
+                 class="intro-progress-bar">
+            </div>
 
-                    <span class="eyebrow">
+        </div>
 
-                        STUDIO MANAGEMENT
+
+        <!-- PULAR ABERTURA -->
+
+        <button id="skipIntro"
+                class="intro-skip"
+                type="button">
+
+            Pular abertura
+
+            <svg aria-hidden="true">
+
+                <use href="#icon-arrow"/>
+
+            </svg>
+
+        </button>
+
+    </section>
+
+
+    <!-- ========================================
+         PÁGINA INICIAL
+    ======================================== -->
+
+    <div id="site">
+
+        <!-- CABEÇALHO -->
+
+        <header class="studio-header">
+
+            <div class="container navigation">
+
+                <a href="./index.html"
+                   class="brand"
+                   aria-label="S7 Studio — Início">
+
+                    <img
+                        src="/logo.png"
+                        class="brand-logo"
+                        alt="">
+
+                    <span class="brand-text">
+
+                        <strong>S7 STUDIO</strong>
+
+                        <small>@s7systems</small>
 
                     </span>
 
-                    <h1>Visão geral</h1>
+                </a>
 
-                    <p>
+                <div class="secure-access">
 
-                        Gerencie seus clientes, coleções
-                        e entregas audiovisuais.
+                    <svg aria-hidden="true">
+
+                        <use href="#icon-shield"/>
+
+                    </svg>
+
+                    Acesso privado
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- CONTEÚDO PRINCIPAL -->
+
+        <main>
+
+            <section class="container hero"
+                     aria-labelledby="heroTitle">
+
+                <!-- COLUNA ESQUERDA -->
+
+                <div class="hero-content">
+
+                    <p class="eyebrow">
+
+                        <span class="eyebrow-dot"
+                              aria-hidden="true">
+                        </span>
+
+                        UMA EXPERIÊNCIA AUDIOVISUAL
+
+                    </p>
+
+                    <h1 id="heroTitle"
+                        class="hero-title">
+
+                        Alguns momentos merecem durar
+
+                        <span>para sempre.</span>
+
+                    </h1>
+
+                    <p class="hero-description">
+
+                        Cada registro carrega uma história.
+                        Cada detalhe preserva uma emoção.
+                        Agora é hora de reviver a sua.
+
+                    </p>
+
+                    <div class="hero-actions">
+
+                        <a id="mainAccess"
+                           href="./login.html"
+                           class="button-primary">
+
+                            Acessar minha galeria
+
+                            <svg aria-hidden="true">
+
+                                <use href="#icon-arrow"/>
+
+                            </svg>
+
+                        </a>
+
+                    </div>
+
+                    <p class="access-note">
+
+                        <svg aria-hidden="true">
+
+                            <use href="#icon-shield"/>
+
+                        </svg>
+
+                        Utilize as credenciais fornecidas
+                        para acessar sua coleção.
 
                     </p>
 
                 </div>
 
-                <span class="admin-badge">
 
-                    <span class="secure-dot"></span>
+                <!-- =================================
+                     COLUNA DIREITA
+                     PUBLICAÇÃO ESTILO INSTAGRAM
+                ================================= -->
 
-                    Administrador
+                <div class="hero-visual">
 
-                </span>
+                    <figure class="media-post">
 
-            </div>
+                        <!-- PERFIL -->
 
-            <div class="columns admin-grid">
+                        <div class="post-header">
 
-                <!-- ==========================
-                     CADASTRAR CLIENTE
-                =========================== -->
+                            <div class="post-profile">
 
-                <form
-                    id="clientForm"
-                    class="panel admin-card"
-                >
+                                <div class="post-avatar">
 
-                    <div class="card-heading">
-
-                        <div class="card-icon">
-
-                            <svg
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                aria-hidden="true"
-                            >
-                                <use href="#icon-user"/>
-                            </svg>
-
-                        </div>
-
-                        <div>
-
-                            <h2>Novo cliente</h2>
-
-                            <p>Crie acessos exclusivos.</p>
-
-                        </div>
-
-                    </div>
-
-                    <div class="card-divider"></div>
-
-                    <div class="field">
-
-                        <label for="clientName">
-
-                            Nome completo
-
-                        </label>
-
-                        <input
-                            id="clientName"
-                            name="name"
-                            type="text"
-                            placeholder="Nome do cliente"
-                            maxlength="120"
-                            autocomplete="off"
-                            required
-                        >
-
-                    </div>
-
-                    <div class="field">
-
-                        <label for="clientUsername">
-
-                            Nome de usuário
-
-                        </label>
-
-                        <input
-                            id="clientUsername"
-                            name="username"
-                            type="text"
-                            placeholder="Ex.: maria.silva"
-                            pattern="[a-zA-Z0-9._\-]{3,40}"
-                            minlength="3"
-                            maxlength="40"
-                            title="Utilize letras, números, pontos, traços ou sublinhados."
-                            autocomplete="off"
-                            autocapitalize="none"
-                            spellcheck="false"
-                            required
-                        >
-
-                    </div>
-
-                    <div class="field">
-
-                        <label for="clientPassword">
-
-                            Senha de acesso
-
-                        </label>
-
-                        <input
-                            id="clientPassword"
-                            name="password"
-                            type="text"
-                            minlength="6"
-                            maxlength="72"
-                            placeholder="Defina uma senha exclusiva"
-                            autocomplete="new-password"
-                            spellcheck="false"
-                            required
-                        >
-
-                        <small class="field-hint">
-
-                            Utilize uma senha exclusiva
-                            para cada cliente.
-
-                        </small>
-
-                    </div>
-
-                    <button
-                        class="button-primary card-action"
-                        type="submit"
-                    >
-
-                        Cadastrar cliente
-
-                    </button>
-
-                </form>
-
-                <!-- ==========================
-                     CRIAR COLEÇÃO
-                =========================== -->
-
-                <form
-                    id="albumForm"
-                    class="panel admin-card"
-                >
-
-                    <div class="card-heading">
-
-                        <div class="card-icon">
-
-                            <svg
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                aria-hidden="true"
-                            >
-                                <use href="#icon-folder"/>
-                            </svg>
-
-                        </div>
-
-                        <div>
-
-                            <h2>Nova coleção</h2>
-
-                            <p>Organize suas produções.</p>
-
-                        </div>
-
-                    </div>
-
-                    <div class="card-divider"></div>
-
-                    <div class="field">
-
-                        <label for="clients">
-
-                            Cliente
-
-                        </label>
-
-                        <select
-                            id="clients"
-                            name="client"
-                            required
-                        >
-
-                            <option
-                                value=""
-                                disabled
-                                selected
-                            >
-
-                                Selecione um cliente
-
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="field">
-
-                        <label for="albumTitle">
-
-                            Nome da coleção
-
-                        </label>
-
-                        <input
-                            id="albumTitle"
-                            name="title"
-                            type="text"
-                            placeholder="Ex.: Casamento, ensaio ou evento"
-                            maxlength="150"
-                            required
-                        >
-
-                    </div>
-
-                    <small class="field-hint">
-
-                        Uma coleção pode reunir fotografias
-                        e vídeos do mesmo projeto.
-
-                    </small>
-
-                    <button
-                        class="button-primary card-action"
-                        type="submit"
-                    >
-
-                        Criar coleção
-
-                    </button>
-
-                </form>
-
-                <!-- ==========================
-                     ENTREGA DE MÍDIAS
-                =========================== -->
-
-                <form
-                    id="uploadForm"
-                    class="panel admin-card"
-                >
-
-                    <div class="card-heading">
-
-                        <div class="card-icon">
-
-                            <svg
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                aria-hidden="true"
-                            >
-                                <use href="#icon-upload"/>
-                            </svg>
-
-                        </div>
-
-                        <div>
-
-                            <h2>Nova entrega</h2>
-
-                            <p>Disponibilize fotos e vídeos.</p>
-
-                        </div>
-
-                    </div>
-
-                    <div class="card-divider"></div>
-
-                    <!-- COLEÇÃO DE DESTINO -->
-
-                    <div class="field">
-
-                        <label for="albums">
-
-                            Coleção de destino
-
-                        </label>
-
-                        <select
-                            id="albums"
-                            name="album"
-                            required
-                        >
-
-                            <option
-                                value=""
-                                disabled
-                                selected
-                            >
-
-                                Selecione uma coleção
-
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                    <!-- SELEÇÃO DE MÍDIAS -->
-
-                    <div class="field">
-
-                        <label for="photos">
-
-                            Arquivos da entrega
-
-                        </label>
-
-                        <div
-                            class="upload-zone media-upload-zone"
-                            id="uploadZone"
-                        >
-
-                            <input
-                                id="photos"
-                                name="photos"
-                                type="file"
-                                accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
-                                aria-describedby="uploadFormats"
-                                multiple
-                                required
-                            >
-
-                            <div
-                                class="upload-content"
-                                aria-hidden="true"
-                            >
-
-                                <div class="media-upload-icons">
-
-                                    <svg
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.6"
-                                    >
-                                        <use href="#icon-image"/>
-                                    </svg>
-
-                                    <svg
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.6"
-                                    >
-                                        <use href="#icon-video"/>
-                                    </svg>
+                                    <img
+                                        src="/sarah.png"
+                                        alt="">
 
                                 </div>
 
-                                <strong id="uploadLabel">
+                                <div class="post-profile-info">
 
-                                    Adicionar mídias
+                                    <strong>
+
+                                        Sarah Oliveira
+
+                                    </strong>
+
+                                    <small>
+
+                                        @eusaraholiver7
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                            <span class="post-label">
+
+                                STUDIO
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- FOTOGRAFIA -->
+
+                        <div class="post-image">
+
+                            <img
+                                src="/sarah.png"
+                                class="portrait-background"
+                                alt=""
+                                aria-hidden="true">
+
+                            <img
+                                src="/sarah.png"
+                                class="hero-portrait"
+                                alt="Sarah Oliveira — Mobile Filmmaker"
+                                fetchpriority="high">
+
+                            <div class="portrait-overlay"></div>
+
+                            <div class="portrait-top">
+
+                                
+
+                            </div>
+
+
+                            <!-- TEXTO EDITORIAL -->
+
+                            <div class="portrait-credit">
+
+                                <span class="production">
+
+                                    PRODUÇÃO &amp; DIREÇÃO AUDIOVISUAL
+
+                                </span>
+
+                                <strong class="author-name">
+
+                                    <span>SARAH</span>
+
+                                    <span>OLIVEIRA</span>
 
                                 </strong>
 
-                                <small id="uploadDescription">
+                                <span class="profession">
 
-                                    Selecione fotografias e vídeos
+                                    MOBILE FILMMAKER
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- LEGENDA -->
+
+                        <figcaption class="post-caption">
+
+                            <div>
+
+                                <strong>
+
+                                    Audiovisual & Storytelling
+
+                                </strong>
+
+                                <small>
+
+                                    A arte de enxergar além.
 
                                 </small>
 
                             </div>
 
-                        </div>
+                            <span class="post-caption-icon"
+                                  aria-hidden="true">
 
-                        <small
-                            id="uploadFormats"
-                            class="field-hint"
-                        >
+                                <svg>
 
-                            JPG, PNG, WEBP, MP4, MOV e WEBM.
-                            Limite atual: 50 MB por arquivo.
+                                    <use href="#icon-mobile"/>
 
-                        </small>
+                                </svg>
 
-                    </div>
+                            </span>
 
-                    <!-- RESUMO DA SELEÇÃO -->
+                        </figcaption>
 
-                    <div
-                        id="mediaSummary"
-                        class="media-summary"
-                        aria-live="polite"
-                        hidden
-                    >
+                    </figure>
 
-                        <div class="media-summary-item">
+                </div>
 
-                            <svg
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                aria-hidden="true"
-                            >
-                                <use href="#icon-image"/>
-                            </svg>
+            </section>
 
-                            <div>
+        </main>
 
-                                <strong id="selectedPhotoCount">
 
-                                    0
+        <!-- RODAPÉ -->
 
-                                </strong>
+        <footer class="studio-footer">
 
-                                <small>Fotografias</small>
+            <div class="container footer-content">
 
-                            </div>
+                <span>
 
-                        </div>
+                    © <span id="currentYear">2026</span>
+                    S7 Studio. Todos os direitos reservados.
 
-                        <div class="media-summary-item">
+                </span>
 
-                            <svg
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                aria-hidden="true"
-                            >
-                                <use href="#icon-video"/>
-                            </svg>
+                <span>
 
-                            <div>
+                    Desenvolvido por
 
-                                <strong id="selectedVideoCount">
+                    <strong>@s7systems</strong>
 
-                                    0
-
-                                </strong>
-
-                                <small>Vídeos</small>
-
-                            </div>
-
-                        </div>
-
-                        <div class="media-summary-item">
-
-                            <svg
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                aria-hidden="true"
-                            >
-                                <use href="#icon-folder"/>
-                            </svg>
-
-                            <div>
-
-                                <strong id="selectedTotalSize">
-
-                                    0 MB
-
-                                </strong>
-
-                                <small>Tamanho total</small>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                    <button
-                        id="clearMediaSelection"
-                        class="button-secondary"
-                        type="button"
-                        hidden
-                    >
-
-                        Limpar seleção
-
-                    </button>
-
-                    <button
-                        class="button-primary card-action"
-                        type="submit"
-                    >
-
-                        Disponibilizar arquivos
-
-                    </button>
-
-                </form>
+                </span>
 
             </div>
 
-        </section>
+        </footer>
 
-        <!-- ==================================
-             GALERIA PRIVADA
-        =================================== -->
+    </div>
 
-        <section
-            id="gallery"
-            class="gallery-section"
-            hidden
-        >
 
-            <!-- APRESENTAÇÃO COMPACTA -->
+    <!-- ========================================
+         JAVASCRIPT DA APRESENTAÇÃO
 
-            <div class="s7-compact-hero">
-
-                <div class="compact-brand">
-
-                    <span
-                        class="compact-brand-dot"
-                        aria-hidden="true"
-                    ></span>
-
-                    S7 STUDIO / PRIVATE MEDIA GALLERY
-
-                </div>
-
-                <p class="compact-headline">
-
-                    Momentos únicos.
-                    Histórias que permanecem.
-
-                </p>
-
-                <p class="compact-author">
-
-                    Audiovisual por
-
-                    <strong>Sarah Oliveira</strong>
-
-                </p>
-
-                <!-- CARACTERÍSTICAS -->
-
-                <div class="compact-features">
-
-                    <span class="compact-feature">
-
-                        <svg
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <use href="#icon-shield"/>
-                        </svg>
-
-                        Acesso privado
-
-                    </span>
-
-                    <span class="compact-feature">
-
-                        <svg
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <use href="#icon-image"/>
-                        </svg>
-
-                        Fotografias
-
-                    </span>
-
-                    <span class="compact-feature">
-
-                        <svg
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <use href="#icon-video"/>
-                        </svg>
-
-                        Produções audiovisuais
-
-                    </span>
-
-                    <span class="compact-feature">
-
-                        <svg
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true"
-                        >
-                            <use href="#icon-download"/>
-                        </svg>
-
-                        Qualidade original
-
-                    </span>
-
-                </div>
-
-            </div>
-
-            <!-- ==================================
-                 AVISO DE DISPONIBILIDADE
-            =================================== -->
-
-            <aside
-                class="collection-expiration"
-                role="note"
-                aria-labelledby="expirationTitle"
-            >
-
-                <div
-                    class="expiration-icon"
-                    aria-hidden="true"
-                >
-
-                    <svg
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.7"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                    >
-                        <use href="#icon-clock"/>
-                    </svg>
-
-                </div>
-
-                <div class="expiration-content">
-
-                    <h3 id="expirationTitle">
-
-                        Disponibilidade de 15 dias
-
-                    </h3>
-
-                    <p>
-
-                        Sua coleção possui um prazo de
-                        disponibilidade de
-
-                        <strong>
-                            15 dias após a publicação.
-                        </strong>
-
-                        Faça o download das suas fotos e
-                        vídeos antes do vencimento.
-                        Após esse período, os arquivos
-                        poderão ser excluídos.
-
-                    </p>
-
-                </div>
-
-            </aside>
-
-            <!-- ==================================
-                 BIBLIOTECA DE COLEÇÕES
-            =================================== -->
-
-            <div class="compact-library-toolbar">
-
-                <div>
-
-                    <span class="compact-library-label">
-
-                        SUA BIBLIOTECA
-
-                    </span>
-
-                    <h1 id="galleryTitle">
-
-                        Minhas coleções
-
-                    </h1>
-
-                </div>
-
-                <div class="compact-view">
-
-                    <svg
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.6"
-                        aria-hidden="true"
-                    >
-                        <use href="#icon-grid"/>
-                    </svg>
-
-                    Galeria
-
-                </div>
-
-            </div>
-
-            <!--
-                Álbuns, fotografias, vídeos,
-                filtros e visualizadores gerados
-                dinamicamente pelo gallery.js.
-            -->
-
-            <div id="albumList"></div>
-
-        </section>
-
-    </main>
-
-    <!-- ======================================
-         RODAPÉ
-    ======================================= -->
-
-    <footer class="studio-footer">
-
-        <div class="footer-brand">
-
-            <strong>S7 STUDIO</strong>
-
-            <span>Beyond the moment.</span>
-
-            <small class="footer-author">
-
-                Audiovisual por Sarah Oliveira
-
-            </small>
-
-        </div>
-
-        <div class="footer-info">
-
-            <p>
-
-                © <span id="currentYear">2026</span>
-                S7 Studio.
-
-            </p>
-
-            <small>
-
-                Desenvolvido por
-
-                <strong>S7 Systems.</strong>
-
-            </small>
-
-        </div>
-
-    </footer>
-
-    <!-- ======================================
-         JAVASCRIPT PRINCIPAL
-    ======================================= -->
-
-    <script type="module" src="/main.js"></script>
-
-    <!-- ======================================
-         INTERFACE DE SELEÇÃO DE MÍDIAS
-    ======================================= -->
+         S7 STUDIO — ABERTURA ESTÁVEL
+    ======================================== -->
 
     <script>
 
         (() => {
 
-            'use strict';
+            "use strict";
 
-            const $ = id =>
-                document.getElementById(id);
 
-            const mediaInput = $('photos');
-            const uploadForm = $('uploadForm');
-            const uploadZone = $('uploadZone');
+            /* ========================================
+               01. EVITAR INICIALIZAÇÃO DUPLICADA
+            ======================================== */
 
-            const uploadLabel = $('uploadLabel');
-            const uploadDescription = $('uploadDescription');
+            if (window.__S7_STUDIO_INITIALIZED__) {
+                return;
+            }
 
-            const mediaSummary = $('mediaSummary');
+            window.__S7_STUDIO_INITIALIZED__ = true;
 
-            const photoCount = $('selectedPhotoCount');
-            const videoCount = $('selectedVideoCount');
-            const totalSize = $('selectedTotalSize');
+            const $ = id => document.getElementById(id);
 
-            const clearButton = $('clearMediaSelection');
+            const root = document.documentElement;
 
-            const IMAGE_EXTENSIONS = [
-                'jpg',
-                'jpeg',
-                'png',
-                'webp'
-            ];
+            const intro = $("intro");
+            const site = $("site");
 
-            const VIDEO_EXTENSIONS = [
-                'mp4',
-                'mov',
-                'webm'
-            ];
+            const cameraScene = $("cameraScene");
+            const welcomeScene = $("welcomeScene");
 
-            const MAX_FILE_SIZE =
-                50 * 1024 * 1024;
+            const cameraTime = $("cameraTime");
+            const shutterButton = $("shutterButton");
+            const captureFlash = $("captureFlash");
 
-            // ==================================
-            // FORMATAR TAMANHO
-            // ==================================
+            const introProgress = $("introProgress");
+            const skipIntro = $("skipIntro");
+            const mainAccess = $("mainAccess");
 
-            function formatBytes(bytes) {
+            const motion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            );
 
-                if (!bytes) return '0 MB';
 
-                if (bytes >= 1024 ** 3) {
+            /* ========================================
+               02. CONFIGURAÇÕES DA ABERTURA
+            ======================================== */
 
-                    return (
-                        bytes / 1024 ** 3
-                    ).toFixed(2) + ' GB';
+            const INTRO_KEY = "s7-studio-intro-v6";
+
+            const SHOW_EVERY_VISIT = true;
+
+            const CAPTURE_TIME = 2100;
+            const WELCOME_TIME = 2500;
+
+            const INTRO_DURATION = 5800;
+            const EXIT_DURATION = 650;
+
+            const FALLBACK_DURATION = 8000;
+            const SCENE_TRANSITION = 350;
+
+
+            /* ========================================
+               03. CONTROLE DE ESTADO
+            ======================================== */
+
+            let started = false;
+            let finished = false;
+            let removed = false;
+            let captured = false;
+
+            let recordingTimer = null;
+            let recordingStartedAt = 0;
+
+            let fallbackTimer = null;
+            let exitTimer = null;
+
+            const timers = new Set();
+
+
+            /* ========================================
+               04. ANO AUTOMÁTICO
+            ======================================== */
+
+            const currentYear = $("currentYear");
+
+            if (currentYear) {
+
+                currentYear.textContent =
+                    new Date().getFullYear();
+
+            }
+
+            root.style.setProperty(
+                "--intro-duration",
+                `${INTRO_DURATION}ms`
+            );
+
+
+            /* ========================================
+               05. LIBERAÇÃO DA PÁGINA
+            ======================================== */
+
+            function releasePage() {
+
+                root.classList.remove("s7-loading");
+
+                if (window.s7BootTimer) {
+
+                    window.clearTimeout(
+                        window.s7BootTimer
+                    );
+
+                    window.s7BootTimer = null;
 
                 }
 
-                if (bytes >= 1024 ** 2) {
+            }
 
-                    return (
-                        bytes / 1024 ** 2
-                    ).toFixed(1) + ' MB';
+
+            /* ========================================
+               06. TEMPORIZADORES
+            ======================================== */
+
+            function schedule(callback, delay) {
+
+                const timer = window.setTimeout(() => {
+
+                    timers.delete(timer);
+
+                    if (!finished && !removed) {
+
+                        callback();
+
+                    }
+
+                }, delay);
+
+                timers.add(timer);
+
+                return timer;
+
+            }
+
+            function clearAllTimers() {
+
+                timers.forEach(timer => {
+
+                    window.clearTimeout(timer);
+
+                });
+
+                timers.clear();
+
+            }
+
+
+            /* ========================================
+               07. CONTROLE POR SESSÃO
+            ======================================== */
+
+            function shouldShowIntro() {
+
+                if (motion.matches) {
+
+                    return false;
 
                 }
 
-                if (bytes >= 1024) {
+                if (SHOW_EVERY_VISIT) {
 
-                    return (
-                        bytes / 1024
-                    ).toFixed(1) + ' KB';
+                    return true;
 
                 }
 
-                return bytes + ' B';
+                try {
+
+                    return sessionStorage.getItem(
+                        INTRO_KEY
+                    ) !== "true";
+
+                } catch {
+
+                    return true;
+
+                }
 
             }
 
-            // ==================================
-            // IDENTIFICAR TIPO DE ARQUIVO
-            // ==================================
+            function markIntroAsSeen() {
 
-            function getExtension(filename) {
+                try {
 
-                return String(filename || '')
-                    .split('.')
-                    .pop()
-                    .toLowerCase();
+                    sessionStorage.setItem(
+                        INTRO_KEY,
+                        "true"
+                    );
 
-            }
+                } catch {
 
-            function isImage(file) {
+                    // Continua funcionando normalmente.
 
-                return IMAGE_EXTENSIONS.includes(
-                    getExtension(file.name)
-                );
+                }
 
             }
 
-            function isVideo(file) {
 
-                return VIDEO_EXTENSIONS.includes(
-                    getExtension(file.name)
+            /* ========================================
+               08. CRONÔMETRO DA GRAVAÇÃO
+            ======================================== */
+
+            function formatRecordingTime(seconds) {
+
+                const hours = Math.floor(
+                    seconds / 3600
                 );
+
+                const minutes = Math.floor(
+                    (seconds % 3600) / 60
+                );
+
+                const remainingSeconds =
+                    seconds % 60;
+
+                return [
+
+                    hours,
+                    minutes,
+                    remainingSeconds
+
+                ]
+                    .map(value =>
+
+                        String(value).padStart(2, "0")
+
+                    )
+                    .join(":");
 
             }
 
-            // ==================================
-            // ATUALIZAR INTERFACE
-            // ==================================
+            function updateRecordingTime() {
 
-            function updateUploadLabel() {
-
-                const files = Array.from(
-                    mediaInput.files || []
-                );
-
-                mediaInput.setCustomValidity('');
-
-                uploadZone.classList.remove(
-                    'has-files',
-                    'has-error'
-                );
-
-                if (!files.length) {
-
-                    uploadLabel.textContent =
-                        'Adicionar mídias';
-
-                    uploadDescription.textContent =
-                        'Selecione fotografias e vídeos';
-
-                    photoCount.textContent = '0';
-                    videoCount.textContent = '0';
-                    totalSize.textContent = '0 MB';
-
-                    mediaSummary.hidden = true;
-                    clearButton.hidden = true;
+                if (!cameraTime || finished) {
 
                     return;
 
                 }
 
-                const images = files.filter(isImage);
+                const elapsed = Math.floor(
 
-                const videos = files.filter(isVideo);
+                    (
+                        performance.now() -
+                        recordingStartedAt
+                    ) / 1000
 
-                const bytes = files.reduce(
-                    (total, file) =>
-                        total + file.size,
-                    0
                 );
 
-                const invalidFiles = files.filter(
-                    file =>
-                        !isImage(file) &&
-                        !isVideo(file)
-                );
+                const formatted =
+                    formatRecordingTime(elapsed);
 
-                const oversizedFiles = files.filter(
-                    file =>
-                        file.size > MAX_FILE_SIZE
-                );
+                if (cameraTime.textContent !== formatted) {
 
-                const emptyFiles = files.filter(
-                    file => file.size === 0
-                );
-
-                uploadLabel.textContent =
-
-                    files.length === 1
-
-                        ? '1 arquivo selecionado'
-
-                        : `${files.length} arquivos selecionados`;
-
-                uploadDescription.textContent =
-                    formatBytes(bytes);
-
-                photoCount.textContent =
-                    String(images.length);
-
-                videoCount.textContent =
-                    String(videos.length);
-
-                totalSize.textContent =
-                    formatBytes(bytes);
-
-                mediaSummary.hidden = false;
-                clearButton.hidden = false;
-
-                uploadZone.classList.add('has-files');
-
-                let message = '';
-
-                // Validar formatos.
-
-                if (invalidFiles.length) {
-
-                    message =
-                        `${invalidFiles.length} arquivo(s) com formato incompatível.`;
-
-                } else if (oversizedFiles.length) {
-
-                    message =
-                        `${oversizedFiles.length} arquivo(s) acima de 50 MB.`;
-
-                } else if (emptyFiles.length) {
-
-                    message =
-                        `${emptyFiles.length} arquivo(s) vazio(s).`;
+                    cameraTime.textContent = formatted;
 
                 }
 
-                if (message) {
+            }
 
-                    uploadDescription.textContent =
-                        message;
+            function startRecording() {
 
-                    mediaInput.setCustomValidity(
-                        message
+                stopRecording();
+
+                recordingStartedAt = performance.now();
+
+                if (cameraTime) {
+
+                    cameraTime.textContent =
+                        "00:00:00";
+
+                }
+
+                recordingTimer = window.setInterval(
+
+                    updateRecordingTime,
+
+                    1000
+
+                );
+
+            }
+
+            function stopRecording() {
+
+                if (recordingTimer !== null) {
+
+                    window.clearInterval(
+                        recordingTimer
                     );
 
-                    uploadZone.classList.add(
-                        'has-error'
+                    recordingTimer = null;
+
+                }
+
+            }
+
+
+            /* ========================================
+               09. CAPTURA COM FLASH
+
+               Executa apenas uma vez.
+            ======================================== */
+
+            function captureMoment() {
+
+                if (
+                    captured ||
+                    finished ||
+                    removed
+                ) {
+
+                    return;
+
+                }
+
+                captured = true;
+
+                stopRecording();
+
+                shutterButton?.classList.add(
+                    "captured"
+                );
+
+                if (!motion.matches) {
+
+                    captureFlash?.classList.add(
+                        "flash-active"
                     );
 
                 }
 
             }
 
-            // ==================================
-            // SELEÇÃO DE ARQUIVOS
-            // ==================================
 
-            mediaInput.addEventListener(
-                'change',
-                updateUploadLabel
-            );
+            /* ========================================
+               10. TRANSIÇÃO PARA BOAS-VINDAS
+            ======================================== */
 
-            // ==================================
-            // LIMPAR SELEÇÃO
-            // ==================================
+            function showWelcome() {
 
-            clearButton.addEventListener(
-                'click',
-                () => {
+                if (finished || removed) {
 
-                    mediaInput.value = '';
-
-                    updateUploadLabel();
+                    return;
 
                 }
-            );
 
-            // ==================================
-            // RESET DO FORMULÁRIO
-            // ==================================
+                welcomeScene.hidden = false;
 
-            uploadForm.addEventListener(
-                'reset',
+                welcomeScene.classList.remove(
+                    "scene-visible"
+                );
+
+                requestAnimationFrame(() => {
+
+                    requestAnimationFrame(() => {
+
+                        if (finished || removed) {
+
+                            return;
+
+                        }
+
+                        welcomeScene.classList.add(
+                            "scene-visible"
+                        );
+
+                        schedule(() => {
+
+                            cameraScene.hidden = true;
+
+                            captureFlash?.classList.remove(
+                                "flash-active"
+                            );
+
+                        }, SCENE_TRANSITION);
+
+                    });
+
+                });
+
+            }
+
+
+            /* ========================================
+               11. REMOVER ABERTURA DEFINITIVAMENTE
+            ======================================== */
+
+            function removeIntro(focusAccess = false) {
+
+                if (removed) {
+
+                    return;
+
+                }
+
+                removed = true;
+
+                clearAllTimers();
+
+                stopRecording();
+
+                if (fallbackTimer !== null) {
+
+                    window.clearTimeout(
+                        fallbackTimer
+                    );
+
+                    fallbackTimer = null;
+
+                }
+
+                if (exitTimer !== null) {
+
+                    window.clearTimeout(
+                        exitTimer
+                    );
+
+                    exitTimer = null;
+
+                }
+
+                if (site) {
+
+                    site.inert = false;
+
+                }
+
+                releasePage();
+
+                if (intro) {
+
+                    intro.hidden = true;
+
+                }
+
+                document.body.classList.remove(
+                    "intro-active"
+                );
+
+                if (focusAccess && mainAccess) {
+
+                    mainAccess.focus({
+
+                        preventScroll: true
+
+                    });
+
+                }
+
+            }
+
+
+            /* ========================================
+               12. FINALIZAÇÃO SEM PISCADAS
+            ======================================== */
+
+            function finishIntro(
+                immediate = false,
+                focusAccess = false
+            ) {
+
+                if (removed) {
+
+                    return;
+
+                }
+
+                if (finished) {
+
+                    if (immediate) {
+
+                        removeIntro(focusAccess);
+
+                    }
+
+                    return;
+
+                }
+
+                finished = true;
+
+                clearAllTimers();
+
+                stopRecording();
+
+                if (fallbackTimer !== null) {
+
+                    window.clearTimeout(
+                        fallbackTimer
+                    );
+
+                    fallbackTimer = null;
+
+                }
+
+                if (started) {
+
+                    markIntroAsSeen();
+
+                }
+
+                releasePage();
+
+                if (
+                    immediate ||
+                    motion.matches ||
+                    !intro
+                ) {
+
+                    removeIntro(focusAccess);
+
+                    return;
+
+                }
+
+                // Somente a abertura desaparece.
+                // A página inicial permanece renderizada.
+
+                intro.classList.add(
+                    "is-leaving"
+                );
+
+                exitTimer = window.setTimeout(() => {
+
+                    removeIntro(focusAccess);
+
+                }, EXIT_DURATION);
+
+            }
+
+
+            /* ========================================
+               13. INICIAR APRESENTAÇÃO
+            ======================================== */
+
+            function startIntro() {
+
+                if (
+                    started ||
+                    finished ||
+                    removed
+                ) {
+
+                    return;
+
+                }
+
+                if (!shouldShowIntro()) {
+
+                    finishIntro(true);
+
+                    return;
+
+                }
+
+                started = true;
+
+                intro.classList.remove(
+                    "is-leaving"
+                );
+
+                welcomeScene.classList.remove(
+                    "scene-visible"
+                );
+
+                captureFlash.classList.remove(
+                    "flash-active"
+                );
+
+                cameraScene.hidden = false;
+                welcomeScene.hidden = true;
+
+                site.inert = true;
+
+                document.body.classList.add(
+                    "intro-active"
+                );
+
+                intro.hidden = false;
+
+                // A página fica pronta atrás da abertura.
+
+                releasePage();
+
+                introProgress.classList.add(
+                    "running"
+                );
+
+                startRecording();
+
+                // Captura fotográfica.
+
+                schedule(
+
+                    captureMoment,
+
+                    CAPTURE_TIME
+
+                );
+
+                // Apresentação de boas-vindas.
+
+                schedule(
+
+                    showWelcome,
+
+                    WELCOME_TIME
+
+                );
+
+                // Finalização da apresentação.
+
+                schedule(
+
+                    () => finishIntro(),
+
+                    INTRO_DURATION
+
+                );
+
+                // Proteção contra travamentos.
+
+                fallbackTimer = window.setTimeout(
+
+                    () => finishIntro(true),
+
+                    FALLBACK_DURATION
+
+                );
+
+            }
+
+
+            /* ========================================
+               14. PULAR ABERTURA
+            ======================================== */
+
+            skipIntro?.addEventListener(
+
+                "click",
+
                 () => {
 
-                    requestAnimationFrame(
-                        updateUploadLabel
+                    finishIntro(false, true);
+
+                }
+
+            );
+
+
+            /* ========================================
+               15. TECLA ESC
+            ======================================== */
+
+            document.addEventListener(
+
+                "keydown",
+
+                event => {
+
+                    if (
+
+                        event.key === "Escape" &&
+                        intro &&
+                        !intro.hidden
+
+                    ) {
+
+                        finishIntro(false, true);
+
+                    }
+
+                }
+
+            );
+
+
+            /* ========================================
+               16. ACESSIBILIDADE
+            ======================================== */
+
+            motion.addEventListener?.(
+
+                "change",
+
+                event => {
+
+                    if (event.matches && !removed) {
+
+                        finishIntro(true);
+
+                    }
+
+                }
+
+            );
+
+
+            /* ========================================
+               17. RESTAURAÇÃO DO NAVEGADOR
+            ======================================== */
+
+            window.addEventListener(
+
+                "pagehide",
+
+                () => {
+
+                    finishIntro(true);
+
+                }
+
+            );
+
+            window.addEventListener(
+
+                "pageshow",
+
+                event => {
+
+                    if (event.persisted) {
+
+                        finishIntro(true);
+
+                        releasePage();
+
+                    }
+
+                }
+
+            );
+
+
+            /* ========================================
+               18. TRATAMENTO DE IMAGENS
+            ======================================== */
+
+            document.querySelectorAll("img").forEach(
+
+                image => {
+
+                    function handleImageError() {
+
+                        image.style.visibility = "hidden";
+
+                        console.warn(
+
+                            "Imagem indisponível:",
+
+                            image.getAttribute("src")
+
+                        );
+
+                    }
+
+                    image.addEventListener(
+
+                        "error",
+
+                        handleImageError,
+
+                        { once: true }
+
+                    );
+
+                    if (
+
+                        image.complete &&
+                        image.naturalWidth === 0
+
+                    ) {
+
+                        handleImageError();
+
+                    }
+
+                }
+
+            );
+
+
+            /* ========================================
+               19. INICIALIZAÇÃO PROTEGIDA
+            ======================================== */
+
+            try {
+
+                if (
+
+                    !intro ||
+                    !site ||
+                    !cameraScene ||
+                    !welcomeScene ||
+                    !captureFlash ||
+                    !introProgress
+
+                ) {
+
+                    throw new Error(
+
+                        "Estrutura da apresentação incompleta."
+
                     );
 
                 }
-            );
 
-            // ==================================
-            // ANO DO RODAPÉ
-            // ==================================
+                startIntro();
 
-            $('currentYear').textContent =
-                new Date().getFullYear();
+            } catch (error) {
 
-            // ==================================
-            // INICIALIZAÇÃO
-            // ==================================
+                console.error(
 
-            updateUploadLabel();
+                    "Erro na abertura S7 Studio:",
+
+                    error
+
+                );
+
+                finishIntro(true);
+
+                releasePage();
+
+            }
 
         })();
 

@@ -1,0 +1,3845 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#05070c">
+    <meta name="robots" content="noindex, nofollow">
+
+    <meta name="description"
+          content="S7 Studio — Experiência audiovisual e acervo privado.">
+
+    <title>Minha galeria | S7 Studio</title>
+
+    <link rel="icon" type="image/png" href="/logo.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="./style.css">
+
+    <style>
+
+        /* ==========================================
+           S7 STUDIO — PRIVATE COLLECTION
+           IDENTIDADE VISUAL
+        ========================================== */
+
+        :root {
+
+            color-scheme: dark;
+
+            --private-bg: #05070c;
+            --private-surface: #0b111c;
+            --private-surface-light: #101927;
+
+            --private-border: rgba(148,163,184,.14);
+
+            --private-primary: #0788ff;
+            --private-blue: #82c5ff;
+
+            --private-text: #f4f7fc;
+            --private-muted: #929eb0;
+
+            --private-success: #34d399;
+            --private-danger: #fb7185;
+            --private-warning: #d6b477;
+
+            --private-radius: 12px;
+
+            --private-font: "DM Sans", sans-serif;
+            --private-heading: "Manrope", sans-serif;
+
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: var(--private-bg);
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+
+            margin: 0;
+
+            min-height: 100vh;
+            min-height: 100dvh;
+
+            color: var(--private-text);
+
+            background:
+                radial-gradient(
+                    ellipse at 85% 0%,
+                    rgba(7,136,255,.045),
+                    transparent 40%
+                ),
+                var(--private-bg);
+
+            font-family: var(--private-font);
+
+            -webkit-font-smoothing: antialiased;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        h1, h2, h3, p {
+            margin: 0;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--private-heading);
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--private-blue);
+            outline-offset: 4px;
+        }
+
+        ::selection {
+            background: var(--private-primary);
+            color: white;
+        }
+
+        .svg-library {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
+        .studio-icon {
+            width: 20px;
+            height: 20px;
+
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+
+            flex-shrink: 0;
+        }
+
+
+        /* ==========================================
+           02. ESTRUTURA PRINCIPAL
+        ========================================== */
+
+        body .studio-main {
+
+            width: min(1480px, calc(100% - 64px));
+
+            margin-inline: auto;
+
+            padding: 25px 0 45px;
+
+            flex: 1;
+
+            min-width: 0;
+
+        }
+
+
+        /* ==========================================
+           03. CABEÇALHO
+        ========================================== */
+
+        body .studio-header {
+
+            position: sticky;
+
+            top: 0;
+            z-index: 50;
+
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+
+            min-height: 60px;
+
+            padding: 10px max(3%, 16px);
+
+            border-bottom: 1px solid var(--private-border);
+
+            background: rgba(5,7,12,.92);
+
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+
+        }
+
+        .header-actions {
+
+            display: flex;
+            align-items: center;
+
+            gap: 18px;
+
+        }
+
+        .gallery-access {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 7px;
+
+            color: var(--private-muted);
+
+            font-size: 11px;
+
+        }
+
+        .gallery-access svg {
+
+            width: 16px;
+            height: 16px;
+
+            color: var(--private-success);
+
+        }
+
+        #logout {
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            min-height: 36px;
+
+            padding: 8px 13px;
+
+            border: 1px solid var(--private-border);
+            border-radius: 7px;
+
+            color: #b8c3d3;
+
+            background: rgba(255,255,255,.025);
+
+            font-size: 11px;
+
+            transition:
+                background .2s ease,
+                color .2s ease,
+                border-color .2s ease;
+
+        }
+
+        #logout svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        #logout:hover {
+
+            color: var(--private-danger);
+
+            border-color: rgba(251,113,133,.3);
+
+            background: rgba(251,113,133,.06);
+
+        }
+
+
+        /* ==========================================
+           04. CARREGAMENTO DA SESSÃO
+        ========================================== */
+
+        .session-loading {
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            min-height: 65vh;
+
+            padding: 35px 20px;
+
+            gap: 18px;
+
+            text-align: center;
+
+        }
+
+        .session-loading > img {
+
+            width: 95px;
+            height: 95px;
+
+            object-fit: contain;
+
+            filter:
+                drop-shadow(
+                    0 0 25px rgba(7,136,255,.15)
+                );
+
+        }
+
+        .loading-spinner {
+
+            width: 25px;
+            height: 25px;
+
+            border: 2px solid #202c40;
+            border-top-color: var(--private-primary);
+            border-radius: 50%;
+
+            animation: sessionSpin .9s linear infinite;
+
+        }
+
+        .session-loading p {
+
+            max-width: 400px;
+
+            color: var(--private-muted);
+
+            font-size: 13px;
+            line-height: 1.7;
+
+        }
+
+        .session-loading a {
+
+            color: var(--private-blue);
+
+            font-size: 11px;
+
+        }
+
+        .session-loading a:hover {
+            text-decoration: underline;
+        }
+
+        @keyframes sessionSpin {
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+
+        /* ==========================================
+           05. APRESENTAÇÃO DA GALERIA
+
+           Compacta, elegante e horizontal.
+        ========================================== */
+
+        #gallery {
+
+            min-width: 0;
+
+            animation: galleryEntrance .45s ease both;
+
+        }
+
+        .private-hero {
+
+            position: relative;
+
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr)
+                minmax(80px, 145px);
+
+            align-items: center;
+
+            gap: 25px;
+
+            padding: 25px 30px;
+
+            overflow: hidden;
+            isolation: isolate;
+
+            border: 1px solid var(--private-border);
+            border-radius: 14px;
+
+            background:
+                linear-gradient(
+                    110deg,
+                    #0c131f,
+                    #09101a 65%,
+                    #0b1a2c
+                );
+
+        }
+
+        .private-hero::before {
+
+            content: "";
+
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+
+            opacity: .18;
+
+            background-image:
+                linear-gradient(
+                    rgba(130,197,255,.08) 1px,
+                    transparent 1px
+                ),
+                linear-gradient(
+                    90deg,
+                    rgba(130,197,255,.08) 1px,
+                    transparent 1px
+                );
+
+            background-size: 32px 32px;
+
+            mask-image:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    black
+                );
+
+            pointer-events: none;
+
+        }
+
+        .hero-ambient {
+
+            position: absolute;
+
+            top: -100px;
+            right: -40px;
+            z-index: -1;
+
+            width: 300px;
+            height: 300px;
+
+            border-radius: 50%;
+
+            background: rgba(7,136,255,.10);
+
+            filter: blur(80px);
+
+            pointer-events: none;
+
+        }
+
+        .private-hero-content {
+
+            position: relative;
+
+            min-width: 0;
+
+        }
+
+        .private-eyebrow {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 7px;
+
+            color: var(--private-blue);
+
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 1.8px;
+
+        }
+
+        .studio-live-dot {
+
+            width: 5px;
+            height: 5px;
+
+            flex-shrink: 0;
+
+            border-radius: 50%;
+
+            background: var(--private-primary);
+
+            box-shadow:
+                0 0 10px rgba(7,136,255,.6);
+
+        }
+
+        .private-hero-title {
+
+            margin-top: 12px;
+
+            color: var(--private-text);
+
+            font-size: clamp(24px, 3.2vw, 43px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+
+        }
+
+        .private-hero-title span {
+
+            color: var(--private-blue);
+
+            background:
+                linear-gradient(
+                    110deg,
+                    #b3dcff,
+                    #0788ff
+                );
+
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+
+        }
+
+        .private-hero-description {
+
+            max-width: 650px;
+
+            margin-top: 10px;
+
+            color: #a0acbd;
+
+            font-size: 13px;
+            line-height: 1.7;
+
+        }
+
+
+        /* ==========================================
+           06. ASSINATURA AUDIOVISUAL
+        ========================================== */
+
+        .private-signature {
+
+            display: flex;
+            align-items: center;
+
+            gap: 9px;
+
+            margin-top: 17px;
+
+        }
+
+        .signature-avatar {
+
+            width: 34px;
+            height: 34px;
+
+            flex-shrink: 0;
+
+            padding: 2px;
+
+            overflow: hidden;
+
+            border: 1px solid rgba(130,197,255,.4);
+            border-radius: 50%;
+
+            background: #102033;
+
+        }
+
+        .signature-avatar img {
+
+            width: 100%;
+            height: 100%;
+
+            border-radius: 50%;
+
+            object-fit: cover;
+            object-position: center 25%;
+
+        }
+
+        .signature-info {
+
+            display: grid;
+
+            gap: 3px;
+
+            min-width: 0;
+
+        }
+
+        .signature-info strong {
+
+            color: #dbe4ef;
+
+            font-size: 11px;
+            font-weight: 600;
+
+        }
+
+        .signature-info small {
+
+            color: var(--private-muted);
+
+            font-size: 9px;
+
+        }
+
+
+        /* ==========================================
+           07. ELEMENTO VISUAL CINEMATOGRÁFICO
+        ========================================== */
+
+        .private-visual {
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            gap: 14px;
+
+            min-width: 0;
+
+        }
+
+        .studio-focus {
+
+            position: relative;
+
+            display: grid;
+            place-items: center;
+
+            width: 82px;
+            height: 82px;
+
+            color: var(--private-blue);
+
+            animation: cameraFloat 5s ease-in-out infinite;
+
+        }
+
+        .studio-focus > svg {
+
+            width: 39px;
+            height: 39px;
+
+            stroke-width: 1.15;
+
+            filter:
+                drop-shadow(
+                    0 0 12px rgba(7,136,255,.35)
+                );
+
+        }
+
+        .focus-corner {
+
+            position: absolute;
+
+            width: 15px;
+            height: 15px;
+
+            border-color: rgba(130,197,255,.55);
+            border-style: solid;
+            border-width: 0;
+
+        }
+
+        .focus-corner.top-left {
+
+            top: 0;
+            left: 0;
+
+            border-top-width: 1px;
+            border-left-width: 1px;
+
+        }
+
+        .focus-corner.top-right {
+
+            top: 0;
+            right: 0;
+
+            border-top-width: 1px;
+            border-right-width: 1px;
+
+        }
+
+        .focus-corner.bottom-left {
+
+            bottom: 0;
+            left: 0;
+
+            border-bottom-width: 1px;
+            border-left-width: 1px;
+
+        }
+
+        .focus-corner.bottom-right {
+
+            bottom: 0;
+            right: 0;
+
+            border-bottom-width: 1px;
+            border-right-width: 1px;
+
+        }
+
+        .visual-label {
+
+            color: var(--private-muted);
+
+            font-size: 7px;
+            font-weight: 600;
+            letter-spacing: 1.6px;
+
+            text-align: center;
+
+        }
+
+        @keyframes cameraFloat {
+
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+
+        }
+
+        @keyframes galleryEntrance {
+
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+
+        /* ==========================================
+           08. DISPONIBILIDADE DOS ARQUIVOS
+        ========================================== */
+
+        .private-expiration {
+
+            display: grid;
+
+            grid-template-columns:
+                auto
+                minmax(0, 1fr)
+                auto;
+
+            align-items: center;
+
+            gap: 14px;
+
+            margin-top: 14px;
+
+            padding: 13px 17px;
+
+            border: 1px solid rgba(130,197,255,.12);
+            border-radius: 10px;
+
+            background: rgba(7,136,255,.035);
+
+        }
+
+        .private-expiration-icon {
+
+            display: grid;
+            place-items: center;
+
+            width: 35px;
+            height: 35px;
+
+            border: 1px solid rgba(130,197,255,.15);
+            border-radius: 9px;
+
+            color: var(--private-blue);
+
+            background: rgba(7,136,255,.06);
+
+        }
+
+        .private-expiration-icon svg {
+
+            width: 17px;
+            height: 17px;
+
+        }
+
+        .private-expiration-content {
+
+            min-width: 0;
+
+        }
+
+        .private-expiration-content h3 {
+
+            color: #d5e2f1;
+
+            font-size: 12px;
+            font-weight: 700;
+
+        }
+
+        .private-expiration-content p {
+
+            margin-top: 4px;
+
+            color: var(--private-muted);
+
+            font-size: 11px;
+            line-height: 1.6;
+
+        }
+
+        .expiration-duration {
+
+            display: flex;
+            align-items: baseline;
+
+            gap: 4px;
+
+            padding-left: 15px;
+
+            border-left: 1px solid var(--private-border);
+
+            white-space: nowrap;
+
+        }
+
+        .expiration-duration strong {
+
+            color: var(--private-blue);
+
+            font-family: var(--private-heading);
+            font-size: 25px;
+            font-weight: 800;
+
+        }
+
+        .expiration-duration small {
+
+            color: var(--private-muted);
+
+            font-size: 10px;
+
+        }
+
+
+        /* ==========================================
+           09. BIBLIOTECA DIGITAL
+        ========================================== */
+
+        .gallery-library {
+
+            min-width: 0;
+
+            margin-top: 30px;
+
+        }
+
+        .private-library-toolbar {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+
+        }
+
+        .private-library-toolbar > div:first-child {
+
+            min-width: 0;
+
+        }
+
+        .private-library-label {
+
+            color: var(--private-muted);
+
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+
+        }
+
+        #galleryTitle {
+
+            margin-top: 6px;
+
+            color: var(--private-text);
+
+            font-size: clamp(20px, 2.6vw, 29px);
+            font-weight: 800;
+            letter-spacing: -.7px;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        .private-library-description {
+
+            margin-top: 5px;
+
+            color: var(--private-muted);
+
+            font-size: 12px;
+
+        }
+
+        .private-view-mode {
+
+            display: flex;
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 9px 12px;
+
+            border: 1px solid var(--private-border);
+            border-radius: 7px;
+
+            color: #b6c3d4;
+
+            background: rgba(255,255,255,.02);
+
+            font-size: 11px;
+
+        }
+
+        .private-view-mode svg {
+
+            width: 14px;
+            height: 14px;
+
+            color: var(--private-blue);
+
+        }
+
+        #albumList {
+
+            display: flex;
+            flex-direction: column;
+
+            width: 100%;
+            min-width: 0;
+
+            gap: 20px;
+
+        }
+
+
+        /* ==========================================
+           10. CENTRALIZAÇÃO DAS FOTOGRAFIAS
+
+           Compatível com a estrutura da galeria.
+        ========================================== */
+
+        #albumList :is(
+            .photo-grid,
+            .photos-grid,
+            .media-grid,
+            .gallery-grid,
+            .album-grid
+        ) {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: center;
+            align-items: stretch;
+
+            width: 100%;
+
+            gap: 14px;
+
+        }
+
+        #albumList :is(
+            .photo-grid,
+            .photos-grid,
+            .media-grid,
+            .gallery-grid,
+            .album-grid
+        ) > * {
+
+            flex: 0 1 calc((100% - 42px) / 4);
+
+            max-width: 340px;
+            min-width: 0;
+
+        }
+
+        #albumList :is(
+            .photo-card,
+            .media-card,
+            .gallery-card
+        ) {
+
+            min-width: 0;
+
+            overflow: hidden;
+
+            border-radius: 9px;
+
+        }
+
+        #albumList :is(
+            .photo-card,
+            .media-card,
+            .gallery-card
+        ) img {
+
+            object-fit: contain;
+
+            object-position: center;
+
+        }
+
+        #albumList :is(
+            .photo-card,
+            .media-card,
+            .gallery-card
+        ) video {
+
+            object-fit: contain;
+
+            object-position: center;
+
+        }
+
+        #albumList .s7-delete-selected {
+
+            border-color: rgba(251,113,133,.3);
+
+            color: var(--private-danger);
+
+            background: rgba(251,113,133,.09);
+
+        }
+
+        #albumList .s7-delete-selected:hover {
+
+            background: rgba(251,113,133,.16);
+
+        }
+
+
+        /* ==========================================
+           11. PAINEL ADMINISTRATIVO
+        ========================================== */
+
+        #admin {
+
+            min-width: 0;
+
+            margin-bottom: 30px;
+
+        }
+
+        .admin-heading {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 15px;
+
+            margin-bottom: 23px;
+
+        }
+
+        .admin-heading h1 {
+
+            color: var(--private-text);
+
+            font-size: clamp(23px, 3vw, 32px);
+            font-weight: 800;
+            letter-spacing: -.8px;
+
+        }
+
+        .admin-description {
+
+            margin-top: 7px;
+
+            color: var(--private-muted);
+
+            font-size: 12px;
+            line-height: 1.6;
+
+        }
+
+        .admin-badge {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 6px;
+
+            padding: 8px 10px;
+
+            border: 1px solid rgba(7,136,255,.2);
+            border-radius: 7px;
+
+            color: var(--private-blue);
+
+            background: rgba(7,136,255,.06);
+
+            font-size: 10px;
+
+        }
+
+        .admin-badge svg {
+
+            width: 14px;
+            height: 14px;
+
+        }
+
+        #admin .admin-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            align-items: start;
+
+            gap: 17px;
+
+        }
+
+        #admin .admin-card {
+
+            min-width: 0;
+
+            padding: 20px;
+
+            border: 1px solid var(--private-border);
+            border-radius: var(--private-radius);
+
+            background:
+                linear-gradient(
+                    145deg,
+                    #0e1725,
+                    #0b111c 75%
+                );
+
+            box-shadow:
+                0 10px 30px rgba(0,0,0,.12);
+
+        }
+
+        .admin-card-heading {
+
+            display: flex;
+            align-items: center;
+
+            gap: 12px;
+
+            margin-bottom: 22px;
+
+        }
+
+        .admin-card-icon {
+
+            display: grid;
+            place-items: center;
+
+            width: 39px;
+            height: 39px;
+
+            flex-shrink: 0;
+
+            border: 1px solid rgba(7,136,255,.18);
+            border-radius: 10px;
+
+            color: var(--private-blue);
+
+            background: rgba(7,136,255,.07);
+
+        }
+
+        .admin-card-icon svg {
+
+            width: 19px;
+            height: 19px;
+
+        }
+
+        .admin-card-heading h2 {
+
+            color: var(--private-text);
+
+            font-size: 16px;
+            font-weight: 700;
+
+        }
+
+        .admin-card-heading p {
+
+            margin-top: 5px;
+
+            color: var(--private-muted);
+
+            font-size: 11px;
+            line-height: 1.5;
+
+        }
+
+
+        /* ==========================================
+           12. FORMULÁRIOS
+        ========================================== */
+
+        #admin form {
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 15px;
+
+            min-width: 0;
+
+        }
+
+        #admin .field {
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 8px;
+
+            min-width: 0;
+
+        }
+
+        #admin .field > span {
+
+            color: #d3deec;
+
+            font-size: 12px;
+            font-weight: 600;
+
+        }
+
+        #admin :is(
+            input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+            select,
+            textarea
+        ) {
+
+            width: 100%;
+            min-width: 0;
+            min-height: 43px;
+
+            padding: 11px 12px;
+
+            border: 1px solid var(--private-border);
+            border-radius: 7px;
+
+            outline: none;
+
+            color: var(--private-text);
+
+            background: #070d16;
+
+            font-size: 13px;
+
+            transition:
+                border-color .2s ease,
+                box-shadow .2s ease;
+
+        }
+
+        #admin input::placeholder,
+        #admin textarea::placeholder {
+
+            color: #69778a;
+
+        }
+
+        #admin :is(
+            input,
+            select,
+            textarea
+        ):focus {
+
+            border-color: rgba(7,136,255,.7);
+
+            box-shadow:
+                0 0 0 3px rgba(7,136,255,.08);
+
+        }
+
+        #admin select option {
+
+            color: var(--private-text);
+
+            background: #0b111c;
+
+        }
+
+        .field-help {
+
+            color: var(--private-muted);
+
+            font-size: 10px;
+            line-height: 1.6;
+
+        }
+
+
+        /* ==========================================
+           13. BOTÕES
+        ========================================== */
+
+        #admin .primary-button,
+        .session-loading .secondary-button {
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 8px;
+
+            min-height: 43px;
+
+            padding: 11px 16px;
+
+            border: 1px solid transparent;
+            border-radius: 8px;
+
+            color: white;
+
+            background:
+                linear-gradient(
+                    120deg,
+                    #0788ff,
+                    #0666d4
+                );
+
+            font-size: 12px;
+            font-weight: 700;
+
+            transition:
+                transform .2s ease,
+                box-shadow .2s ease;
+
+        }
+
+        #admin form > .primary-button {
+
+            width: 100%;
+
+            margin-top: 3px;
+
+        }
+
+        #admin .primary-button:not(:disabled):hover {
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 8px 25px rgba(7,136,255,.18);
+
+        }
+
+        #admin .secondary-button {
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            min-height: 37px;
+
+            padding: 9px 12px;
+
+            border: 1px solid var(--private-border);
+            border-radius: 7px;
+
+            color: #b6c3d4;
+
+            background: rgba(255,255,255,.025);
+
+            font-size: 11px;
+
+        }
+
+        #admin .secondary-button:hover {
+
+            color: var(--private-blue);
+
+            border-color: rgba(7,136,255,.35);
+
+        }
+
+
+        /* ==========================================
+           14. ÁREA DE UPLOAD
+        ========================================== */
+
+        #admin .media-upload-zone {
+
+            position: relative;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            gap: 9px;
+
+            min-height: 145px;
+
+            padding: 20px 14px;
+
+            border: 1px dashed rgba(130,197,255,.28);
+            border-radius: 10px;
+
+            color: var(--private-text);
+
+            background: rgba(7,136,255,.035);
+
+            text-align: center;
+
+            cursor: pointer;
+
+            transition:
+                border-color .2s ease,
+                background .2s ease;
+
+        }
+
+        #admin .media-upload-zone:hover,
+        #admin .media-upload-zone:focus-within {
+
+            border-color: var(--private-primary);
+
+            background: rgba(7,136,255,.07);
+
+        }
+
+        .media-upload-icons {
+
+            display: flex;
+            align-items: center;
+
+            gap: 13px;
+
+            margin-bottom: 5px;
+
+            color: var(--private-blue);
+
+        }
+
+        .media-upload-icons svg {
+
+            width: 26px;
+            height: 26px;
+
+            stroke-width: 1.4;
+
+        }
+
+        #uploadLabel {
+
+            font-size: 12px;
+            font-weight: 700;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        #uploadDescription {
+
+            color: var(--private-muted);
+
+            font-size: 10px;
+            line-height: 1.5;
+
+        }
+
+        #photos {
+
+            position: absolute;
+
+            inset: 0;
+
+            display: block;
+
+            width: 100%;
+            height: 100%;
+
+            opacity: 0;
+
+            cursor: pointer;
+
+        }
+
+        #uploadFormats {
+
+            color: var(--private-muted);
+
+            font-size: 10px;
+            line-height: 1.6;
+
+        }
+
+
+        /* ==========================================
+           15. RESUMO DOS ARQUIVOS SELECIONADOS
+        ========================================== */
+
+        .media-summary {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            gap: 8px;
+
+        }
+
+        .media-summary-item {
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 5px;
+
+            padding: 10px 8px;
+
+            border: 1px solid var(--private-border);
+            border-radius: 8px;
+
+            background: #080e18;
+
+            text-align: center;
+
+        }
+
+        .media-summary-item strong {
+
+            color: var(--private-blue);
+
+            font-size: 15px;
+            font-weight: 800;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        .media-summary-item small,
+        .media-summary-item span {
+
+            color: var(--private-muted);
+
+            font-size: 9px;
+
+        }
+
+
+        /* ==========================================
+           16. NOMENCLATURA AUTOMÁTICA
+        ========================================== */
+
+        #filenamePanel {
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 10px;
+
+            padding: 13px;
+
+            border: 1px solid rgba(7,136,255,.16);
+            border-radius: 9px;
+
+            background: rgba(7,136,255,.035);
+
+        }
+
+        .filename-heading {
+
+            display: flex;
+            align-items: center;
+
+            gap: 8px;
+
+            color: var(--private-blue);
+
+            font-size: 11px;
+            font-weight: 700;
+
+        }
+
+        .filename-heading svg {
+
+            width: 15px;
+            height: 15px;
+
+        }
+
+        #filenameCollection {
+
+            color: #c6d2e1;
+
+            font-size: 11px;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        #filenamePreview {
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 6px;
+
+            max-height: 150px;
+
+            overflow-y: auto;
+
+        }
+
+        #filenamePreview > * {
+
+            padding: 7px 9px;
+
+            border-radius: 5px;
+
+            color: #a5b7cd;
+
+            background: rgba(0,0,0,.18);
+
+            font-size: 10px;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        .filename-note {
+
+            color: var(--private-muted);
+
+            font-size: 9px;
+            line-height: 1.5;
+
+        }
+
+
+        /* ==========================================
+           17. PROGRESSO DO UPLOAD
+        ========================================== */
+
+        #uploadProgress {
+
+            display: flex;
+            flex-direction: column;
+
+            gap: 9px;
+
+            padding: 12px;
+
+            border: 1px solid var(--private-border);
+            border-radius: 8px;
+
+            background: #080e18;
+
+        }
+
+        #uploadProgressText {
+
+            color: #b6c5d7;
+
+            font-size: 11px;
+
+        }
+
+        #uploadProgressBar {
+
+            display: block;
+
+            width: 100%;
+            height: 5px;
+
+            overflow: hidden;
+
+            border: 0;
+            border-radius: 10px;
+
+            appearance: none;
+
+            background: #182437;
+
+            accent-color: var(--private-primary);
+
+        }
+
+        #uploadProgressBar::-webkit-progress-bar {
+
+            border-radius: 10px;
+
+            background: #182437;
+
+        }
+
+        #uploadProgressBar::-webkit-progress-value {
+
+            border-radius: 10px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #0788ff,
+                    #82c5ff
+                );
+
+        }
+
+        #uploadProgressBar::-moz-progress-bar {
+
+            border-radius: 10px;
+
+            background: var(--private-primary);
+
+        }
+
+
+        /* ==========================================
+           18. GERENCIAMENTO ADMINISTRATIVO
+        ========================================== */
+
+        #studioManagement {
+
+            margin-top: 20px;
+
+            padding: 20px;
+
+            border: 1px solid var(--private-border);
+            border-radius: var(--private-radius);
+
+            background: var(--private-surface);
+
+        }
+
+        #studioManagement h2 {
+
+            margin-bottom: 15px;
+
+            font-size: 17px;
+
+        }
+
+        #studioManagementForm {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            align-items: end;
+
+            gap: 13px;
+
+        }
+
+        #studioManagementForm button[type="submit"] {
+
+            min-height: 42px;
+
+            padding: 10px 15px;
+
+            border: 1px solid rgba(251,113,133,.25);
+            border-radius: 8px;
+
+            color: var(--private-danger);
+
+            background: rgba(251,113,133,.07);
+
+            font-size: 12px;
+            font-weight: 600;
+
+        }
+
+        #studioManagementForm button[type="submit"]:hover {
+
+            background: rgba(251,113,133,.13);
+
+        }
+
+        #studioDeleteDialog {
+
+            width: min(480px, calc(100% - 28px));
+
+            max-height: 85vh;
+            max-height: 85dvh;
+
+            overflow-y: auto;
+
+            padding: 25px;
+
+            border: 1px solid var(--private-border);
+            border-radius: 14px;
+
+            color: var(--private-text);
+
+            background: #0b111c;
+
+            box-shadow:
+                0 25px 100px rgba(0,0,0,.6);
+
+        }
+
+        #studioDeleteDialog::backdrop {
+
+            background: rgba(0,0,0,.75);
+
+            backdrop-filter: blur(5px);
+
+        }
+
+
+        /* ==========================================
+           19. VISUALIZAÇÃO ADMINISTRATIVA
+
+           Oculta a apresentação destinada ao cliente.
+        ========================================== */
+
+        #admin:not([hidden]) ~ #gallery .private-hero,
+        #admin:not([hidden]) ~ #gallery .private-expiration,
+        #admin:not([hidden]) ~ #gallery .private-library-description {
+
+            display: none !important;
+
+        }
+
+        #admin:not([hidden]) ~ #gallery .gallery-library {
+
+            margin-top: 15px;
+
+            padding-top: 22px;
+
+            border-top: 1px solid var(--private-border);
+
+        }
+
+
+        /* ==========================================
+           20. NOTIFICAÇÕES
+        ========================================== */
+
+        #status {
+
+            position: fixed;
+
+            right: 22px;
+            bottom: 22px;
+            z-index: 10000;
+
+            width: max-content;
+            max-width: min(420px, calc(100% - 44px));
+
+            padding: 14px 18px;
+
+            border: 1px solid rgba(130,197,255,.22);
+            border-radius: 10px;
+
+            color: #dce8f6;
+
+            background: #101a29;
+
+            box-shadow:
+                0 15px 45px rgba(0,0,0,.4);
+
+            font-size: 12px;
+            line-height: 1.6;
+
+            overflow-wrap: anywhere;
+
+            animation: notificationEnter .25s ease both;
+
+        }
+
+        #status.success,
+        #status[data-type="success"] {
+
+            border-color: rgba(52,211,153,.25);
+
+            color: #a7f3d0;
+
+        }
+
+        #status.error,
+        #status[data-type="error"] {
+
+            border-color: rgba(251,113,133,.3);
+
+            color: #fecdd3;
+
+        }
+
+        #status.warning,
+        #status[data-type="warning"] {
+
+            border-color: rgba(214,180,119,.25);
+
+            color: #e6c994;
+
+        }
+
+        @keyframes notificationEnter {
+
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+        }
+
+
+        /* ==========================================
+           21. RODAPÉ MINIMALISTA
+        ========================================== */
+
+        body .studio-footer {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 15px;
+
+            min-height: 60px;
+
+            padding: 18px max(3%, 16px);
+
+            border-top: 1px solid var(--private-border);
+
+            background: transparent;
+
+        }
+
+        .private-footer-credit {
+
+            color: #748296;
+
+            font-size: 10px;
+            line-height: 1.6;
+
+        }
+
+        .private-footer-credit strong {
+
+            color: #aebdce;
+
+            font-weight: 600;
+
+        }
+
+        .private-footer-credit a:hover strong {
+
+            color: var(--private-blue);
+
+        }
+
+
+        /* ==========================================
+           22. RESPONSIVIDADE — NOTEBOOKS
+        ========================================== */
+
+        @media (max-width: 1100px) {
+
+            body .studio-main {
+
+                width: calc(100% - 40px);
+
+            }
+
+            #admin .admin-grid {
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            }
+
+            #admin .upload-card {
+
+                grid-column: 1 / -1;
+
+            }
+
+            #albumList :is(
+                .photo-grid,
+                .photos-grid,
+                .media-grid,
+                .gallery-grid,
+                .album-grid
+            ) > * {
+
+                flex-basis:
+                    calc((100% - 28px) / 3);
+
+            }
+
+        }
+
+
+        /* ==========================================
+           23. RESPONSIVIDADE — TABLETS
+        ========================================== */
+
+        @media (max-width: 780px) {
+
+            body .studio-main {
+
+                width: calc(100% - 30px);
+
+                padding-block: 17px 30px;
+
+            }
+
+            .private-hero {
+
+                grid-template-columns:
+                    minmax(0, 1fr)
+                    90px;
+
+                gap: 15px;
+
+                padding: 20px;
+
+            }
+
+            .private-hero-title {
+
+                font-size: 29px;
+
+            }
+
+            .private-hero-description {
+
+                font-size: 12px;
+
+            }
+
+            .studio-focus {
+
+                width: 65px;
+                height: 65px;
+
+            }
+
+            .studio-focus > svg {
+
+                width: 32px;
+                height: 32px;
+
+            }
+
+            .visual-label {
+
+                font-size: 6px;
+                letter-spacing: 1px;
+
+            }
+
+            #studioManagementForm {
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+            }
+
+        }
+
+
+        /* ==========================================
+           24. RESPONSIVIDADE — CELULARES
+        ========================================== */
+
+        @media (max-width: 600px) {
+
+            body .studio-main {
+
+                width: calc(100% - 24px);
+
+                padding-block: 14px 25px;
+
+            }
+
+            body .studio-header {
+
+                min-height: 52px;
+
+                padding: 8px 12px;
+
+            }
+
+            .header-actions {
+
+                gap: 12px;
+
+            }
+
+            .gallery-access {
+
+                font-size: 10px;
+
+            }
+
+            #logout {
+
+                min-height: 33px;
+
+                padding: 7px 10px;
+
+                font-size: 10px;
+
+            }
+
+            .private-hero {
+
+                grid-template-columns:
+                    minmax(0, 1fr)
+                    65px;
+
+                align-items: center;
+
+                gap: 12px;
+
+                padding: 17px 14px;
+
+                border-radius: 11px;
+
+            }
+
+            .private-eyebrow {
+
+                font-size: 7px;
+                letter-spacing: .9px;
+
+            }
+
+            .private-hero-title {
+
+                margin-top: 9px;
+
+                font-size: clamp(21px, 5.5vw, 28px);
+
+                letter-spacing: -.8px;
+
+            }
+
+            .private-hero-description {
+
+                margin-top: 8px;
+
+                font-size: 11px;
+                line-height: 1.65;
+
+            }
+
+            .private-signature {
+
+                margin-top: 12px;
+
+                gap: 7px;
+
+            }
+
+            .signature-avatar {
+
+                width: 28px;
+                height: 28px;
+
+            }
+
+            .signature-info strong {
+
+                font-size: 10px;
+
+            }
+
+            .signature-info small {
+
+                font-size: 8px;
+
+            }
+
+            .private-visual {
+
+                gap: 9px;
+
+            }
+
+            .studio-focus {
+
+                width: 51px;
+                height: 51px;
+
+            }
+
+            .studio-focus > svg {
+
+                width: 25px;
+                height: 25px;
+
+            }
+
+            .focus-corner {
+
+                width: 11px;
+                height: 11px;
+
+            }
+
+            .visual-label {
+
+                font-size: 5.5px;
+                letter-spacing: .6px;
+
+            }
+
+            .private-expiration {
+
+                grid-template-columns:
+                    26px
+                    minmax(0, 1fr)
+                    auto;
+
+                gap: 9px;
+
+                margin-top: 10px;
+
+                padding: 10px;
+
+            }
+
+            .private-expiration-icon {
+
+                width: 26px;
+                height: 26px;
+
+                border-radius: 6px;
+
+            }
+
+            .private-expiration-icon svg {
+
+                width: 13px;
+                height: 13px;
+
+            }
+
+            .private-expiration-content h3 {
+
+                font-size: 10px;
+
+            }
+
+            .private-expiration-content p {
+
+                font-size: 10px;
+                line-height: 1.5;
+
+            }
+
+            .expiration-duration {
+
+                flex-direction: column;
+
+                align-items: center;
+
+                gap: 0;
+
+                padding-left: 9px;
+
+            }
+
+            .expiration-duration strong {
+
+                font-size: 21px;
+
+            }
+
+            .expiration-duration small {
+
+                font-size: 9px;
+
+            }
+
+            .gallery-library {
+
+                margin-top: 24px;
+
+            }
+
+            .private-library-toolbar {
+
+                margin-bottom: 14px;
+
+            }
+
+            .private-library-label {
+
+                font-size: 7px;
+
+            }
+
+            #galleryTitle {
+
+                font-size: 21px;
+
+            }
+
+            .private-library-description {
+
+                font-size: 11px;
+
+            }
+
+            .private-view-mode {
+
+                padding: 7px 9px;
+
+                font-size: 10px;
+
+            }
+
+            #albumList {
+
+                gap: 14px;
+
+            }
+
+            #albumList :is(
+                .photo-grid,
+                .photos-grid,
+                .media-grid,
+                .gallery-grid,
+                .album-grid
+            ) {
+
+                gap: 8px;
+
+            }
+
+            #albumList :is(
+                .photo-grid,
+                .photos-grid,
+                .media-grid,
+                .gallery-grid,
+                .album-grid
+            ) > * {
+
+                flex-basis:
+                    calc((100% - 8px) / 2);
+
+            }
+
+            #admin .admin-grid {
+
+                grid-template-columns:
+                    minmax(0, 1fr);
+
+                gap: 12px;
+
+            }
+
+            #admin .upload-card {
+
+                grid-column: auto;
+
+            }
+
+            #admin .admin-card {
+
+                padding: 16px;
+
+            }
+
+            .admin-heading {
+
+                align-items: flex-start;
+
+                gap: 10px;
+
+            }
+
+            .admin-heading h1 {
+
+                font-size: 23px;
+
+            }
+
+            .admin-description {
+
+                font-size: 11px;
+
+            }
+
+            .admin-badge {
+
+                padding: 7px;
+
+                font-size: 9px;
+
+            }
+
+            #admin :is(
+                input:not([type="file"]),
+                select,
+                textarea
+            ) {
+
+                font-size: 16px;
+
+            }
+
+            #studioManagement {
+
+                padding: 15px;
+
+            }
+
+            #studioManagementForm {
+
+                grid-template-columns:
+                    minmax(0, 1fr);
+
+            }
+
+            #status {
+
+                right: 12px;
+                bottom: 12px;
+
+                max-width: calc(100% - 24px);
+
+                font-size: 11px;
+
+            }
+
+            body .studio-footer {
+
+                min-height: 55px;
+
+                padding: 13px 12px;
+
+                gap: 12px;
+
+            }
+
+            .private-footer-credit {
+
+                font-size: 9px;
+
+            }
+
+        }
+
+
+        /* ==========================================
+           25. CELULARES COM TELAS MENORES
+        ========================================== */
+
+        @media (max-width: 360px) {
+
+            body .studio-main {
+
+                width: calc(100% - 18px);
+
+            }
+
+            .private-hero {
+
+                grid-template-columns:
+                    minmax(0, 1fr)
+                    52px;
+
+                gap: 8px;
+
+                padding: 13px 11px;
+
+            }
+
+            .private-hero-title {
+
+                font-size: 20px;
+
+            }
+
+            .private-hero-description {
+
+                font-size: 10px;
+
+            }
+
+            .studio-focus {
+
+                width: 43px;
+                height: 43px;
+
+            }
+
+            .visual-label {
+
+                font-size: 5px;
+
+            }
+
+            .private-footer-credit {
+
+                font-size: 8px;
+
+            }
+
+        }
+
+
+        /* ==========================================
+           26. ACESSIBILIDADE
+        ========================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+
+                animation: none !important;
+                transition: none !important;
+                scroll-behavior: auto !important;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ==========================================
+         BIBLIOTECA DE ÍCONES SVG
+    ========================================== -->
+
+    <svg class="svg-library"
+         xmlns="http://www.w3.org/2000/svg"
+         aria-hidden="true">
+
+        <symbol id="icon-shield" viewBox="0 0 24 24">
+
+            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/>
+
+            <path d="m9 12 2 2 4-4"/>
+
+        </symbol>
+
+        <symbol id="icon-user-plus" viewBox="0 0 24 24">
+
+            <circle cx="9" cy="7" r="4"/>
+
+            <path d="M2 21v-3a7 7 0 0 1 14 0v3M19 8v6m-3-3h6"/>
+
+        </symbol>
+
+        <symbol id="icon-folder" viewBox="0 0 24 24">
+
+            <path d="M3 5h6l3 3h9v11H3z"/>
+
+        </symbol>
+
+        <symbol id="icon-folder-plus" viewBox="0 0 24 24">
+
+            <path d="M3 5h6l3 3h9v12H3zM12 11v6m-3-3h6"/>
+
+        </symbol>
+
+        <symbol id="icon-upload" viewBox="0 0 24 24">
+
+            <path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"/>
+
+        </symbol>
+
+        <symbol id="icon-image" viewBox="0 0 24 24">
+
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+
+            <path d="m3 17 5-5 4 4 4-6 5 6"/>
+
+        </symbol>
+
+        <symbol id="icon-video" viewBox="0 0 24 24">
+
+            <rect x="3" y="5" width="13" height="14" rx="3"/>
+
+            <path d="m16 10 5-3v10l-5-3"/>
+
+        </symbol>
+
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+
+            <circle cx="12" cy="12" r="9"/>
+
+            <path d="M12 7v5l3 2"/>
+
+        </symbol>
+
+        <symbol id="icon-grid" viewBox="0 0 24 24">
+
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+
+        </symbol>
+
+        <symbol id="icon-logout" viewBox="0 0 24 24">
+
+            <path d="M10 17l5-5-5-5m5 5H3M14 3h7v18h-7"/>
+
+        </symbol>
+
+        <symbol id="icon-camera" viewBox="0 0 24 24">
+
+            <path d="M3 7h4l2-3h6l2 3h4v13H3z"/>
+
+            <circle cx="12" cy="13" r="4"/>
+
+        </symbol>
+
+        <symbol id="icon-file" viewBox="0 0 24 24">
+
+            <path d="M6 3h8l5 5v13H6zM14 3v6h5M9 13h7M9 17h7"/>
+
+        </symbol>
+
+    </svg>
+
+
+    <!-- ==========================================
+         CABEÇALHO
+    ========================================== -->
+
+    <header class="studio-header">
+
+        <div class="header-actions">
+
+            <span class="gallery-access">
+
+                <svg class="studio-icon"
+                     aria-hidden="true">
+
+                    <use href="#icon-shield"/>
+
+                </svg>
+
+                Acesso privado
+
+            </span>
+
+            <button id="logout"
+                    type="button"
+                    hidden>
+
+                <svg class="studio-icon"
+                     aria-hidden="true">
+
+                    <use href="#icon-logout"/>
+
+                </svg>
+
+                Sair
+
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==========================================
+         CONTEÚDO PRINCIPAL
+    ========================================== -->
+
+    <main class="studio-main">
+
+
+        <!-- CARREGAMENTO DA SESSÃO -->
+
+        <section id="sessionLoading"
+                 class="session-loading"
+                 aria-live="polite"
+                 aria-busy="true">
+
+            <img src="/logo.png"
+                 alt="S7 Studio"
+                 width="95"
+                 height="95">
+
+            <div id="sessionSpinner"
+                 class="loading-spinner"
+                 aria-hidden="true">
+            </div>
+
+            <p id="sessionLoadingText">
+
+                Preparando sua experiência audiovisual...
+
+            </p>
+
+            <button id="retrySession"
+                    class="secondary-button"
+                    type="button"
+                    hidden>
+
+                Tentar novamente
+
+            </button>
+
+            <a href="./login.html">
+
+                Voltar para o login
+
+            </a>
+
+            <noscript>
+
+                <p>
+                    Ative o JavaScript para acessar sua galeria.
+                </p>
+
+            </noscript>
+
+        </section>
+
+
+        <!-- ======================================
+             PAINEL ADMINISTRATIVO
+        ======================================= -->
+
+        <section id="admin" hidden>
+
+            <div class="admin-heading">
+
+                <div>
+
+                    <h1>Painel administrativo</h1>
+
+                    <p class="admin-description">
+
+                        Gerencie clientes, coleções e arquivos
+                        em um só lugar.
+
+                    </p>
+
+                </div>
+
+                <span class="admin-badge">
+
+                    <svg class="studio-icon"
+                         aria-hidden="true">
+
+                        <use href="#icon-shield"/>
+
+                    </svg>
+
+                    Administrador
+
+                </span>
+
+            </div>
+
+            <div class="admin-grid">
+
+
+                <!-- CADASTRO DE CLIENTE -->
+
+                <article class="panel admin-card">
+
+                    <div class="admin-card-heading">
+
+                        <div class="admin-card-icon">
+
+                            <svg class="studio-icon"
+                                 aria-hidden="true">
+
+                                <use href="#icon-user-plus"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h2>Novo cliente</h2>
+
+                            <p>Crie um acesso individual.</p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="clientForm"
+                          method="post"
+                          autocomplete="off">
+
+                        <label class="field">
+
+                            <span>Nome completo</span>
+
+                            <input
+                                type="text"
+                                name="name"
+                                placeholder="Nome do cliente"
+                                maxlength="120"
+                                autocomplete="off"
+                                required>
+
+                        </label>
+
+                        <label class="field">
+
+                            <span>Usuário de acesso</span>
+
+                            <input
+                                type="text"
+                                name="username"
+                                placeholder="usuario.cliente"
+                                minlength="3"
+                                maxlength="40"
+                                pattern="[a-zA-Z0-9._\-]{3,40}"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                autocomplete="off"
+                                required>
+
+                            <small class="field-help">
+
+                                Letras, números, pontos,
+                                hífens e sublinhados.
+
+                            </small>
+
+                        </label>
+
+                        <label class="field">
+
+                            <span>Senha de acesso</span>
+
+                            <input
+                                type="password"
+                                name="password"
+                                placeholder="Crie uma senha exclusiva"
+                                minlength="6"
+                                maxlength="72"
+                                autocomplete="new-password"
+                                required>
+
+                        </label>
+
+                        <button class="primary-button"
+                                type="submit">
+
+                            Cadastrar cliente
+
+                        </button>
+
+                    </form>
+
+                </article>
+
+
+                <!-- CRIAR COLEÇÃO -->
+
+                <article class="panel admin-card">
+
+                    <div class="admin-card-heading">
+
+                        <div class="admin-card-icon">
+
+                            <svg class="studio-icon"
+                                 aria-hidden="true">
+
+                                <use href="#icon-folder-plus"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h2>Nova coleção</h2>
+
+                            <p>Organize os registros do cliente.</p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="albumForm"
+                          method="post">
+
+                        <label class="field">
+
+                            <span>Cliente</span>
+
+                            <select id="clients"
+                                    name="client"
+                                    required>
+
+                                <option value=""
+                                        disabled
+                                        selected>
+
+                                    Selecione um cliente
+
+                                </option>
+
+                            </select>
+
+                        </label>
+
+                        <label class="field">
+
+                            <span>Nome da coleção</span>
+
+                            <input
+                                type="text"
+                                name="title"
+                                placeholder="Ex.: Corrida TFM 2026"
+                                maxlength="150"
+                                required>
+
+                        </label>
+
+                        <small class="field-help">
+
+                            O prazo de 15 dias será iniciado
+                            após a publicação da coleção.
+
+                        </small>
+
+                        <button class="primary-button"
+                                type="submit">
+
+                            Criar coleção
+
+                        </button>
+
+                    </form>
+
+                </article>
+
+
+                <!-- ENVIO DE FOTOGRAFIAS E VÍDEOS -->
+
+                <article class="panel admin-card upload-card">
+
+                    <div class="admin-card-heading">
+
+                        <div class="admin-card-icon">
+
+                            <svg class="studio-icon"
+                                 aria-hidden="true">
+
+                                <use href="#icon-upload"/>
+
+                            </svg>
+
+                        </div>
+
+                        <div>
+
+                            <h2>Enviar arquivos</h2>
+
+                            <p>Fotografias e vídeos originais.</p>
+
+                        </div>
+
+                    </div>
+
+                    <form id="uploadForm"
+                          method="post"
+                          enctype="multipart/form-data">
+
+                        <label class="field">
+
+                            <span>Coleção de destino</span>
+
+                            <select id="albums"
+                                    name="album"
+                                    required>
+
+                                <option value=""
+                                        disabled
+                                        selected>
+
+                                    Selecione uma coleção
+
+                                </option>
+
+                            </select>
+
+                        </label>
+
+                        <label id="uploadZone"
+                               class="upload-zone media-upload-zone">
+
+                            <div class="media-upload-icons">
+
+                                <svg class="studio-icon"
+                                     aria-hidden="true">
+
+                                    <use href="#icon-image"/>
+
+                                </svg>
+
+                                <svg class="studio-icon"
+                                     aria-hidden="true">
+
+                                    <use href="#icon-video"/>
+
+                                </svg>
+
+                            </div>
+
+                            <strong id="uploadLabel">
+
+                                Selecionar fotografias e vídeos
+
+                            </strong>
+
+                            <span id="uploadDescription">
+
+                                Toque para escolher seus arquivos.
+
+                            </span>
+
+                            <input
+                                id="photos"
+                                name="photos"
+                                type="file"
+                                accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
+                                aria-describedby="uploadFormats"
+                                multiple
+                                required>
+
+                        </label>
+
+                        <small id="uploadFormats">
+
+                            JPG, JPEG, PNG, WEBP, MP4,
+                            MOV e WEBM. Até 50 MB por arquivo.
+
+                        </small>
+
+
+                        <!-- RESUMO DA SELEÇÃO -->
+
+                        <div id="mediaSummary"
+                             class="media-summary"
+                             aria-live="polite"
+                             hidden>
+
+                            <div class="media-summary-item">
+
+                                <strong id="selectedPhotoCount">
+                                    0
+                                </strong>
+
+                                <small>Fotografias</small>
+
+                            </div>
+
+                            <div class="media-summary-item">
+
+                                <strong id="selectedVideoCount">
+                                    0
+                                </strong>
+
+                                <small>Vídeos</small>
+
+                            </div>
+
+                            <div class="media-summary-item">
+
+                                <strong id="selectedTotalSize">
+                                    0 MB
+                                </strong>
+
+                                <small>Tamanho total</small>
+
+                            </div>
+
+                        </div>
+
+                        <button id="clearMediaSelection"
+                                class="secondary-button"
+                                type="button"
+                                hidden>
+
+                            Limpar seleção
+
+                        </button>
+
+
+                        <!-- NOMENCLATURA AUTOMÁTICA -->
+
+                        <div id="filenamePanel" hidden>
+
+                            <div class="filename-heading">
+
+                                <svg class="studio-icon"
+                                     aria-hidden="true">
+
+                                    <use href="#icon-file"/>
+
+                                </svg>
+
+                                Nomenclatura automática
+
+                            </div>
+
+                            <span id="filenameCollection">
+
+                                Coleção selecionada
+
+                            </span>
+
+                            <div id="filenamePreview">
+
+                            </div>
+
+                            <small class="filename-note">
+
+                                Os arquivos serão identificados
+                                pelo nome da coleção e sua
+                                sequência de envio.
+
+                            </small>
+
+                        </div>
+
+
+                        <!-- PROGRESSO DO ENVIO -->
+
+                        <div id="uploadProgress"
+                             aria-live="polite"
+                             hidden>
+
+                            <span id="uploadProgressText">
+
+                                Preparando arquivos...
+
+                            </span>
+
+                            <progress
+                                id="uploadProgressBar"
+                                max="100"
+                                value="0"
+                                aria-label="Progresso do envio">
+
+                            </progress>
+
+                        </div>
+
+                        <button class="primary-button"
+                                type="submit">
+
+                            Enviar arquivos
+
+                        </button>
+
+                    </form>
+
+                </article>
+
+            </div>
+
+            <!--
+                O gerenciamento administrativo,
+                as opções de exclusão e seus modais
+                são renderizados pelo main.js.
+            -->
+
+        </section>
+
+
+        <!-- ======================================
+             GALERIA PRIVADA DO CLIENTE
+        ======================================= -->
+
+        <section id="gallery" hidden>
+
+
+            <!-- APRESENTAÇÃO -->
+
+            <section class="private-hero">
+
+                <div class="hero-ambient"
+                     aria-hidden="true">
+                </div>
+
+                <div class="private-hero-content">
+
+                    <span class="private-eyebrow">
+
+                        <span class="studio-live-dot"
+                              aria-hidden="true">
+                        </span>
+
+                        S7 STUDIO / PRIVATE COLLECTION
+
+                    </span>
+
+                    <h1 class="private-hero-title">
+
+                        Muito além
+                        <span>do instante.</span>
+
+                    </h1>
+
+                    <p class="private-hero-description">
+
+                        O tempo passa. Os registros permanecem.
+                        Reviva suas histórias através do meu olhar.
+
+                    </p>
+
+                    <div class="private-signature">
+
+                        <div class="signature-avatar">
+
+                            <img src="/sarah.png"
+                                 alt=""
+                                 width="34"
+                                 height="34">
+
+                        </div>
+
+                        <div class="signature-info">
+
+                            <strong>Sarah Oliveira</strong>
+
+                            <small>
+
+                                Produção &amp; Direção Audiovisual
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ELEMENTO VISUAL -->
+
+                <div class="private-visual"
+                     aria-hidden="true">
+
+                    <div class="studio-focus">
+
+                        <span class="focus-corner top-left">
+                        </span>
+
+                        <span class="focus-corner top-right">
+                        </span>
+
+                        <span class="focus-corner bottom-left">
+                        </span>
+
+                        <span class="focus-corner bottom-right">
+                        </span>
+
+                        <svg class="studio-icon">
+
+                            <use href="#icon-camera"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="visual-label">
+
+                        BEYOND THE MOMENT
+
+                    </span>
+
+                </div>
+
+            </section>
+
+
+            <!-- PRAZO DE DISPONIBILIDADE -->
+
+            <aside class="private-expiration"
+                   aria-label="Disponibilidade dos arquivos">
+
+                <div class="private-expiration-icon">
+
+                    <svg class="studio-icon"
+                         aria-hidden="true">
+
+                        <use href="#icon-clock"/>
+
+                    </svg>
+
+                </div>
+
+                <div class="private-expiration-content">
+
+                    <h3>Preserve suas memórias</h3>
+
+                    <p>
+
+                        Coleções com vencimento ficam disponíveis
+                        por 15 dias após a publicação.
+                        Baixe seus arquivos dentro desse período.
+
+                    </p>
+
+                </div>
+
+                <div class="expiration-duration">
+
+                    <strong>15</strong>
+
+                    <small>dias</small>
+
+                </div>
+
+            </aside>
+
+
+            <!-- BIBLIOTECA DIGITAL -->
+
+            <section class="gallery-library"
+                     aria-labelledby="galleryTitle">
+
+                <div class="private-library-toolbar">
+
+                    <div>
+
+                        <span class="private-library-label">
+
+                            SUA BIBLIOTECA
+
+                        </span>
+
+                        <h2 id="galleryTitle">
+
+                            Minhas coleções
+
+                        </h2>
+
+                        <p class="private-library-description">
+
+                            Seus melhores momentos em um só lugar.
+
+                        </p>
+
+                    </div>
+
+                    <div class="private-view-mode">
+
+                        <svg class="studio-icon"
+                             aria-hidden="true">
+
+                            <use href="#icon-grid"/>
+
+                        </svg>
+
+                        Galeria
+
+                    </div>
+
+                </div>
+
+                <!--
+                    Conteúdo dinâmico renderizado pelo gallery.js:
+
+                    - Coleções;
+                    - Fotografias;
+                    - Vídeos;
+                    - Filtros;
+                    - Downloads;
+                    - Seleção múltipla;
+                    - Publicação;
+                    - Exclusão administrativa;
+                    - Personalização da abertura.
+                -->
+
+                <div id="albumList"
+                     aria-label="Coleções audiovisuais">
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+
+    <!-- ==========================================
+         NOTIFICAÇÕES
+    ========================================== -->
+
+    <div id="status"
+         class="status-toast"
+         role="status"
+         aria-live="polite"
+         aria-atomic="true"
+         hidden>
+
+    </div>
+
+
+    <!-- ==========================================
+         RODAPÉ
+    ========================================== -->
+
+    <footer class="studio-footer">
+
+        <p class="private-footer-credit">
+
+            Audiovisual por
+            <strong>Sarah Oliveira</strong>
+
+        </p>
+
+        <p class="private-footer-credit">
+
+            Desenvolvido por
+
+            <a href="https://www.instagram.com/s7systems/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                <strong>@s7systems</strong>
+
+            </a>
+
+        </p>
+
+    </footer>
+
+
+    <!-- ==========================================
+         INICIALIZAÇÃO E PROTEÇÃO DA INTERFACE
+    ========================================== -->
+
+    <script>
+
+        (() => {
+
+            "use strict";
+
+            if (window.__S7_GALLERY_HTML_READY__) {
+
+                return;
+
+            }
+
+            window.__S7_GALLERY_HTML_READY__ = true;
+
+            const $ = id => document.getElementById(id);
+
+            const sessionLoading = $("sessionLoading");
+            const sessionSpinner = $("sessionSpinner");
+            const sessionLoadingText = $("sessionLoadingText");
+            const retrySession = $("retrySession");
+
+            const gallery = $("gallery");
+            const admin = $("admin");
+
+
+            /* ======================================
+               01. PROTEÇÃO DOS FORMULÁRIOS
+
+               Evita envio nativo quando o módulo
+               principal não está disponível.
+            ====================================== */
+
+            document.addEventListener(
+
+                "submit",
+
+                event => {
+
+                    const form = event.target;
+
+                    if (
+
+                        form instanceof HTMLFormElement &&
+                        admin.contains(form)
+
+                    ) {
+
+                        event.preventDefault();
+
+                    }
+
+                },
+
+                true
+
+            );
+
+
+            /* ======================================
+               02. TRATAMENTO DA FOTO DE PERFIL
+            ====================================== */
+
+            document.querySelectorAll(
+                ".signature-avatar img"
+            ).forEach(image => {
+
+                function handleImageError() {
+
+                    const avatar = image.closest(
+                        ".signature-avatar"
+                    );
+
+                    if (avatar) {
+
+                        avatar.hidden = true;
+
+                    }
+
+                }
+
+                image.addEventListener(
+
+                    "error",
+
+                    handleImageError,
+
+                    { once: true }
+
+                );
+
+                if (
+
+                    image.complete &&
+                    image.naturalWidth === 0
+
+                ) {
+
+                    handleImageError();
+
+                }
+
+            });
+
+
+            /* ======================================
+               03. RECUPERAÇÃO DO CARREGAMENTO
+            ====================================== */
+
+            let loadingTimer = null;
+            let observer = null;
+
+            function stopLoadingMonitor() {
+
+                if (loadingTimer !== null) {
+
+                    window.clearTimeout(loadingTimer);
+
+                    loadingTimer = null;
+
+                }
+
+                if (observer) {
+
+                    observer.disconnect();
+
+                    observer = null;
+
+                }
+
+            }
+
+            function showLoadingError(message) {
+
+                if (
+
+                    sessionLoading.hidden ||
+                    !gallery.hidden ||
+                    !admin.hidden
+
+                ) {
+
+                    return;
+
+                }
+
+                stopLoadingMonitor();
+
+                sessionLoadingText.textContent = message;
+
+                sessionSpinner.hidden = true;
+
+                retrySession.hidden = false;
+
+                sessionLoading.setAttribute(
+
+                    "aria-busy",
+
+                    "false"
+
+                );
+
+            }
+
+
+            /* ======================================
+               04. MONITORAMENTO DA INICIALIZAÇÃO
+            ====================================== */
+
+            loadingTimer = window.setTimeout(
+
+                () => {
+
+                    if (!sessionLoading.hidden) {
+
+                        showLoadingError(
+
+                            "O carregamento está demorando. " +
+                            "Verifique sua conexão ou tente novamente."
+
+                        );
+
+                    }
+
+                },
+
+                30000
+
+            );
+
+            observer = new MutationObserver(() => {
+
+                if (
+
+                    sessionLoading.hidden ||
+                    !gallery.hidden ||
+                    !admin.hidden ||
+                    sessionLoading.getAttribute("aria-busy") === "false"
+
+                ) {
+
+                    stopLoadingMonitor();
+
+                }
+
+            });
+
+            observer.observe(
+
+                sessionLoading,
+
+                {
+
+                    attributes: true,
+
+                    attributeFilter: [
+                        "hidden",
+                        "aria-busy"
+                    ]
+
+                }
+
+            );
+
+            observer.observe(
+
+                gallery,
+
+                {
+
+                    attributes: true,
+
+                    attributeFilter: ["hidden"]
+
+                }
+
+            );
+
+            observer.observe(
+
+                admin,
+
+                {
+
+                    attributes: true,
+
+                    attributeFilter: ["hidden"]
+
+                }
+
+            );
+
+
+            /* ======================================
+               05. ERRO NO MÓDULO PRINCIPAL
+            ====================================== */
+
+            window.addEventListener(
+
+                "error",
+
+                event => {
+
+                    if (
+
+                        event.target instanceof HTMLScriptElement &&
+                        event.target.id === "studioMainModule"
+
+                    ) {
+
+                        showLoadingError(
+
+                            "Não foi possível iniciar a galeria. " +
+                            "Tente novamente."
+
+                        );
+
+                    }
+
+                },
+
+                true
+
+            );
+
+
+            /* ======================================
+               06. BOTÃO DE RECUPERAÇÃO
+            ====================================== */
+
+            retrySession.addEventListener(
+
+                "click",
+
+                event => {
+
+                    event.preventDefault();
+
+                    event.stopImmediatePropagation();
+
+                    retrySession.disabled = true;
+
+                    retrySession.textContent = "Recarregando...";
+
+                    window.location.reload();
+
+                },
+
+                true
+
+            );
+
+
+            /* ======================================
+               07. LIMPEZA AO SAIR DA PÁGINA
+            ====================================== */
+
+            window.addEventListener(
+
+                "pagehide",
+
+                stopLoadingMonitor
+
+            );
+
+        })();
+
+    </script>
+
+
+    <!-- ==========================================
+         JAVASCRIPT PRINCIPAL
+    ========================================== -->
+
+    <script id="studioMainModule"
+            type="module"
+            src="./main.js">
+    </script>
+
+</body>
+
+</html>
