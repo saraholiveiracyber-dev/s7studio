@@ -1835,3 +1835,328 @@ body:has(.s7-preview[open]) {
     }
 
 }
+
+/* ==================================================
+   S7 STUDIO — MEDIA ENGINE 5.2
+   CORREÇÃO DE VISIBILIDADE DAS FOTOGRAFIAS
+   Audiovisual por Sarah Oliveira
+   Desenvolvido por S7 Systems
+================================================== */
+
+/* BIBLIOTECA */
+
+#albumList:not([hidden]) {
+    display: flex !important;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: 24px;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* COLEÇÕES */
+
+#albumList .s7-album:not([hidden]) {
+    display: block !important;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    opacity: 1;
+    visibility: visible;
+    overflow: visible;
+}
+
+/* GRID RESPONSIVO */
+
+#albumList .s7-photo-grid {
+    display: grid !important;
+    grid-template-columns:
+        repeat(5, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 0;
+}
+
+/* CARTÕES */
+
+#albumList .s7-photo-grid > .s7-photo {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 1;
+    visibility: visible;
+    border: 1px solid #253249;
+    border-radius: 12px;
+    background: #0a111d;
+}
+
+/* ÁREA DA FOTOGRAFIA */
+
+#albumList .s7-photo-media {
+    display: block !important;
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #050812;
+}
+
+/* BOTÃO DA MINIATURA */
+
+#albumList .s7-photo .s7-thumb {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: transparent;
+    cursor: zoom-in;
+    transform: none;
+}
+
+/* IMAGEM ORIGINAL */
+
+#albumList .s7-photo-image {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: 0;
+    object-fit: contain !important;
+    object-position: center;
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+    z-index: 1;
+}
+
+/* IMAGEM CARREGADA */
+
+#albumList .s7-photo.is-loaded
+.s7-photo-image {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* PLACEHOLDER */
+
+#albumList .s7-image-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+    background: #0b1422;
+    color: #60758e;
+}
+
+/* OCULTAR PLACEHOLDER APÓS CARREGAMENTO */
+
+#albumList .s7-photo.is-loaded
+.s7-image-placeholder {
+    display: none !important;
+}
+
+/* CARREGAMENTO */
+
+#albumList .s7-photo.is-loading
+.s7-image-placeholder svg {
+    animation: s7-thumbnail-pulse 1.4s
+        ease-in-out infinite;
+}
+
+@keyframes s7-thumbnail-pulse {
+    0%, 100% {
+        opacity: .35;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* FALHA DE CARREGAMENTO */
+
+#albumList .s7-photo.is-error
+.s7-photo-image {
+    display: none !important;
+}
+
+#albumList .s7-photo.is-error
+.s7-image-placeholder {
+    color: #94a3b8;
+    background: #101827;
+}
+
+#albumList .s7-thumbnail-error {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+/* VÍDEOS */
+
+#albumList .s7-video-card
+.s7-image-placeholder {
+    display: flex;
+    visibility: visible;
+    background:
+        radial-gradient(
+            circle at center,
+            #102e4d,
+            #080f1b
+        );
+    color: #60b6ff;
+}
+
+#albumList .s7-video-card .s7-thumb {
+    cursor: pointer;
+}
+
+/* CONTROLES SOBRE A IMAGEM */
+
+#albumList .s7-photo-select {
+    z-index: 5;
+}
+
+#albumList .s7-expand {
+    z-index: 5;
+}
+
+#albumList .s7-photo-footer {
+    position: relative;
+    z-index: 2;
+    min-width: 0;
+}
+
+/* SELEÇÃO ADMINISTRATIVA */
+
+#albumList[data-admin="true"]
+.s7-photo.is-selected {
+    border-color: #fb7185 !important;
+    box-shadow:
+        0 0 0 2px rgba(251, 113, 133, .15);
+}
+
+/* ESTADO VAZIO */
+
+#albumList .s7-photo-grid > .s7-empty {
+    grid-column: 1 / -1;
+    width: 100%;
+    text-align: center;
+}
+
+/* EXCLUSÃO DEFINITIVA */
+
+#albumList .s7-delete-selected,
+#albumList .s7-delete-album,
+#albumList .s7-danger {
+    border: 1px solid rgba(251, 113, 133, .35);
+    background: rgba(225, 29, 72, .10);
+    color: #fb7185;
+}
+
+#albumList .s7-delete-selected:hover:not(:disabled),
+#albumList .s7-delete-album:hover:not(:disabled),
+#albumList .s7-danger:hover:not(:disabled) {
+    background: rgba(225, 29, 72, .22);
+    border-color: #fb7185;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1300px) {
+
+    #albumList .s7-photo-grid {
+        grid-template-columns:
+            repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1000px) {
+
+    #albumList .s7-photo-grid {
+        grid-template-columns:
+            repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+
+    #albumList .s7-photo-grid {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    #albumList .s7-album {
+        padding: 12px;
+    }
+
+    #albumList .s7-photo-footer {
+        padding: 8px;
+    }
+
+    #albumList .s7-expand {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 340px) {
+
+    #albumList .s7-photo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* RESPEITAR FILTROS E CONTROLES OCULTOS */
+
+#albumList [hidden] {
+    display: none !important;
+}
+
+/* ACESSIBILIDADE */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #albumList .s7-photo,
+    #albumList .s7-photo-image,
+    #albumList .s7-image-placeholder,
+    #albumList .s7-image-placeholder svg {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* ==================================================
+   FIM — S7 STUDIO MEDIA ENGINE 5.2
+================================================== */

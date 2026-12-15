@@ -1,4 +1,3 @@
-
 import { createClient } from '@supabase/supabase-js';
 
 import {
@@ -6,12 +5,14 @@ import {
     closeGalleryPreviews
 } from './gallery.js';
 
+import * as studioIntro from './studio-intro.js';
+
 import './gallery.css';
 import './media.css';
 import './studio-intro.css';
 
 // ==================================================
-// S7 STUDIO — PRIVATE MEDIA EXPERIENCE 4.4
+// S7 STUDIO — PRIVATE MEDIA EXPERIENCE 4.5
 // Audiovisual por Sarah Oliveira
 // Desenvolvido por @s7systems
 // ==================================================
@@ -54,11 +55,13 @@ const state = {
     albums: [],
     processing: false,
     loading: false,
+    initializing: false,
     sessionVersion: 0,
     managementVersion: 0,
     expirationTimer: null,
     statusTimer: null,
     introChecked: false,
+    introPlaying: false,
     redirecting: false
 };
 
@@ -107,8 +110,11 @@ function normalizeUsername(value) {
 }
 
 function displayUsername(email) {
-    return String(email || '')
-        .replace(CONFIG.clientSuffix, '');
+    const value = String(email || '');
+
+    return value.endsWith(CONFIG.clientSuffix)
+        ? value.slice(0, -CONFIG.clientSuffix.length)
+        : value;
 }
 
 function normalizeCollectionName(value) {
@@ -122,20 +128,27 @@ function normalizeCollectionName(value) {
         .replace(/-+$/g, '') || 'colecao';
 }
 
-function generateMediaFilename(title, sequence, extension) {
+function generateMediaFilename(
+    title,
+    sequence,
+    extension
+) {
     const prefix = normalizeCollectionName(title);
 
     return `${prefix}_${String(sequence).padStart(3, '0')}.${extension}`;
 }
 
 function formatBytes(bytes) {
-    if (!bytes) return '0 B';
+    if (!bytes || bytes < 0) return '0 B';
 
     const units = ['B', 'KB', 'MB', 'GB'];
 
-    const index = Math.min(
-        Math.floor(Math.log(bytes) / Math.log(1024)),
-        units.length - 1
+    const index = Math.max(
+        0,
+        Math.min(
+            Math.floor(Math.log(bytes) / Math.log(1024)),
+            units.length - 1
+        )
     );
 
     const value = bytes / Math.pow(1024, index);
@@ -221,9 +234,18 @@ function status(message = '', type = 'info') {
 function sessionError(error) {
     console.error(error);
 
+    studioIntro.closeStudioIntro?.();
+
     $('sessionLoading').hidden = false;
-    $('sessionLoading').setAttribute('aria-busy', 'false');
-    $('sessionLoadingText').textContent = friendlyError(error);
+
+    $('sessionLoading').setAttribute(
+        'aria-busy',
+        'false'
+    );
+
+    $('sessionLoadingText').textContent =
+        friendlyError(error);
+
     $('sessionSpinner').hidden = true;
     $('retrySession').hidden = false;
 
@@ -244,8 +266,14 @@ function sessionActive(version) {
 }
 
 function requireAdmin() {
-    if (!state.user || !state.admin || state.redirecting) {
-        throw new Error('Acesso administrativo necessário.');
+    if (
+        !state.user ||
+        !state.admin ||
+        state.redirecting
+    ) {
+        throw new Error(
+            'Acesso administrativo necessário.'
+        );
     }
 }
 
@@ -263,14 +291,26 @@ function clearSessionView() {
     state.admin = false;
     state.clients = [];
     state.albums = [];
+    state.introChecked = false;
+    state.introPlaying = false;
 
     clearInterval(state.expirationTimer);
+
+    if (
+        typeof studioIntro.resetStudioIntro === 'function'
+    ) {
+        studioIntro.resetStudioIntro();
+    } else {
+        studioIntro.closeStudioIntro?.();
+    }
 
     const list = $('albumList');
 
     if (list) {
         list.s7RenderToken = Symbol('closed');
+
         closeGalleryPreviews(list);
+
         list.replaceChildren();
     }
 
@@ -281,12 +321,17 @@ function clearSessionView() {
     $('gallery').hidden = true;
     $('logout').hidden = true;
 
-    $('clientForm').reset();
-    $('albumForm').reset();
-    $('uploadForm').reset();
+    $('clientForm')?.reset();
+    $('albumForm')?.reset();
+    $('uploadForm')?.reset();
 
     $('studioManagement')?.remove();
-    $('studioDeleteDialog')?.remove();
+
+    const deleteDialog = $('studioDeleteDialog');
+
+    if (deleteDialog && !deleteDialog.open) {
+        deleteDialog.remove();
+    }
 
     status('');
 }
@@ -308,7 +353,9 @@ function redirectToLogin() {
 function expirationTimestamp(album) {
     if (!album?.expires_at) return null;
 
-    const timestamp = new Date(album.expires_at).getTime();
+    const timestamp = new Date(
+        album.expires_at
+    ).getTime();
 
     return Number.isFinite(timestamp)
         ? timestamp
@@ -331,7 +378,8 @@ function isCleaning(album) {
 }
 
 function canClientAccess(album) {
-    return album.client_id === state.user?.id &&
+    return Boolean(album) &&
+        album.client_id === state.user?.id &&
         !isExpired(album) &&
         !isCleaning(album);
 }
@@ -385,7 +433,8 @@ function getAlbumState(album) {
         0,
         Math.min(
             100,
-            remaining / (CONFIG.albumDuration * DAY_MS) * 100
+            remaining /
+                (CONFIG.albumDuration * DAY_MS) * 100
         )
     );
 
@@ -444,6 +493,7 @@ async function invokeFunction(name, body) {
                 payload.error ||
                 payload.message ||
                 message;
+
         } catch {
             // Preserva a mensagem original.
         }
@@ -477,6 +527,8 @@ async function getAlbum(id) {
 // ==================================================
 
 function resetSelect(select, placeholder) {
+    if (!select) return;
+
     select.replaceChildren();
 
     const option = new Option(placeholder, '');
@@ -493,21 +545,26 @@ function loadAdminSelects() {
     const clientSelect = $('clients');
     const albumSelect = $('albums');
 
+    if (!clientSelect || !albumSelect) return;
+
     const previousClient = clientSelect.value;
     const previousAlbum = albumSelect.value;
 
-    resetSelect(clientSelect, 'Selecione um cliente');
+    resetSelect(
+        clientSelect,
+        'Selecione um cliente'
+    );
 
     for (const client of state.clients) {
-        const option = new Option(
-            client.name,
-            client.id
+        clientSelect.append(
+            new Option(client.name, client.id)
         );
-
-        clientSelect.append(option);
     }
 
-    resetSelect(albumSelect, 'Selecione uma coleção');
+    resetSelect(
+        albumSelect,
+        'Selecione uma coleção'
+    );
 
     for (const album of state.albums.filter(canUpload)) {
         const client = state.clients.find(
@@ -524,13 +581,21 @@ function loadAdminSelects() {
         albumSelect.append(option);
     }
 
-    if (state.clients.some(c => c.id === previousClient)) {
+    if (
+        state.clients.some(
+            client => client.id === previousClient
+        )
+    ) {
         clientSelect.value = previousClient;
     }
 
-    if (state.albums.some(
-        a => a.id === previousAlbum && canUpload(a)
-    )) {
+    if (
+        state.albums.some(
+            album =>
+                album.id === previousAlbum &&
+                canUpload(album)
+        )
+    ) {
         albumSelect.value = previousAlbum;
     }
 
@@ -540,17 +605,38 @@ function loadAdminSelects() {
 // ==================================================
 // 08. ABERTURA PERSONALIZADA
 // ==================================================
+//
+// A abertura será exibida a cada novo carregamento
+// da página da galeria.
+//
+// Não utiliza sessionStorage ou localStorage para
+// bloquear novas apresentações.
+//
+// Não é exibida para administradores.
+//
+// Não é repetida em atualizações internas.
+//
+// ==================================================
 
-async function showClientIntro() {
+async function showClientIntro(
+    ready = Promise.resolve()
+) {
     if (
         state.admin ||
         state.introChecked ||
-        !state.user
-    ) return;
+        state.introPlaying ||
+        !state.user ||
+        state.redirecting
+    ) {
+        return false;
+    }
 
     state.introChecked = true;
 
     const version = state.sessionVersion;
+
+    // Prioriza a coleção mais recente que possui
+    // uma abertura personalizada habilitada.
 
     const album = state.albums.find(
         item =>
@@ -558,72 +644,100 @@ async function showClientIntro() {
             item.intro_enabled === true
     );
 
-    if (!album) return;
-
-    const key =
-        `s7-intro:${state.user.id}:${album.id}`;
-
-    try {
-        if (sessionStorage.getItem(key)) {
-            return;
-        }
-    } catch {
-        // A galeria funciona sem sessionStorage.
+    if (!album) {
+        return false;
     }
 
-    try {
-        const introModule =
-            await import('./studio-intro.js');
+    const playIntro =
+        studioIntro.showStudioIntro ||
+        studioIntro.playStudioIntro ||
+        studioIntro.playAlbumIntro;
 
+    if (typeof playIntro !== 'function') {
+        console.warn(
+            'Função de abertura personalizada não encontrada.'
+        );
+
+        return false;
+    }
+
+    state.introPlaying = true;
+
+    let timeout;
+
+    try {
         requireSession(version);
 
-        // Compatibilidade com diferentes nomes de exportação.
-        const playIntro =
-            introModule.playStudioIntro ||
-            introModule.showStudioIntro ||
-            introModule.playAlbumIntro;
+        // Reinicia o controle interno de apresentações.
 
-        if (typeof playIntro !== 'function') {
-            console.warn(
-                'O módulo de abertura não possui uma função de reprodução compatível.'
-            );
+        studioIntro.resetStudioIntro?.();
 
-            return;
-        }
+        const presentation = Promise.resolve(
+            playIntro({
+                db,
+                album,
+                client: state.clients.find(
+                    client => client.id === state.user.id
+                ),
+                photoPath: album.intro_photo_path,
+                phrase: album.intro_phrase,
+                seconds: album.intro_duration,
+                ready,
+                active: () => sessionActive(version),
+                status
+            })
+        );
 
-        await playIntro({
-            db,
-            album,
-            client: state.clients.find(
-                client => client.id === state.user.id
-            ),
-            status
+        // Proteção contra uma abertura travada.
+
+        const fallback = new Promise(resolve => {
+            timeout = setTimeout(() => {
+                studioIntro.closeStudioIntro?.();
+
+                resolve(false);
+            }, 20000);
         });
 
+        await Promise.race([
+            presentation,
+            fallback
+        ]);
+
         requireSession(version);
 
-        try {
-            sessionStorage.setItem(key, '1');
-        } catch {
-            // Não impede o acesso à galeria.
-        }
+        return true;
 
     } catch (error) {
         console.warn(
             'A abertura personalizada não pôde ser exibida:',
             error
         );
+
+        studioIntro.closeStudioIntro?.();
+
+        return false;
+
+    } finally {
+        clearTimeout(timeout);
+
+        state.introPlaying = false;
     }
 }
 
 // ==================================================
-// 09. CARREGAR GALERIA
+// 09. CARREGAMENTO DA GALERIA
 // ==================================================
 
 async function load({
     initial = false
 } = {}) {
-    if (!state.user || state.loading) return;
+    if (
+        !state.user ||
+        state.loading ||
+        state.redirecting
+    ) {
+        return;
+    }
 
     const version = state.sessionVersion;
 
@@ -692,42 +806,73 @@ async function load({
                 ? 'Coleções dos clientes'
                 : 'Minhas coleções';
 
+        const renderGallery = () =>
+            renderStudioGallery({
+                db,
+                albums: state.albums,
+                clients: state.clients,
+                admin: state.admin,
+                list: $('albumList'),
+
+                status: (message, type) => {
+                    if (sessionActive(version)) {
+                        status(message, type);
+                    }
+                },
+
+                getAlbumState,
+                formatExpirationDate,
+
+                onPublishAlbum: state.admin
+                    ? publishAlbum
+                    : undefined,
+
+                onDeleteAlbum: state.admin
+                    ? deleteAlbum
+                    : undefined,
+
+                onDeleteMedia: state.admin
+                    ? deleteMedia
+                    : undefined
+            });
+
         if (initial && !state.admin) {
-            await showClientIntro();
+
+            // Prepara a galeria durante a apresentação,
+            // evitando carregar tudo somente após a intro.
+
+            const galleryReady = Promise.resolve()
+                .then(renderGallery);
+
+            const safeReady = galleryReady.catch(
+                error => {
+                    console.error(
+                        'Falha ao preparar a galeria:',
+                        error
+                    );
+                }
+            );
+
+            await showClientIntro(safeReady);
+
+            await galleryReady;
+
+        } else {
+            await renderGallery();
         }
 
         requireSession(version);
 
         $('sessionLoading').hidden = true;
-        $('sessionLoading').setAttribute('aria-busy', 'false');
+
+        $('sessionLoading').setAttribute(
+            'aria-busy',
+            'false'
+        );
 
         $('admin').hidden = !state.admin;
         $('gallery').hidden = false;
         $('logout').hidden = false;
-
-        await renderStudioGallery({
-            db,
-            albums: state.albums,
-            clients: state.clients,
-            admin: state.admin,
-            list: $('albumList'),
-            status: (message, type) => {
-                if (sessionActive(version)) {
-                    status(message, type);
-                }
-            },
-            getAlbumState,
-            formatExpirationDate,
-            onPublishAlbum: state.admin
-                ? publishAlbum
-                : undefined,
-            onDeleteAlbum: state.admin
-                ? deleteAlbum
-                : undefined,
-            onDeleteMedia: state.admin
-                ? deleteMedia
-                : undefined
-        });
 
     } finally {
         state.loading = false;
@@ -738,15 +883,19 @@ async function reloadAfterChange(message) {
     try {
         await load();
 
-        status(message, 'success');
+        if (!state.redirecting) {
+            status(message, 'success');
+        }
 
     } catch (error) {
         console.error(error);
 
-        status(
-            `${message} Atualize a página para visualizar os dados.`,
-            'error'
-        );
+        if (!state.redirecting) {
+            status(
+                `${message} Atualize a página para visualizar os dados.`,
+                'error'
+            );
+        }
     }
 }
 
@@ -855,7 +1004,7 @@ function createManagementPanel() {
         element(
             'p',
             'muted',
-            'Selecione clientes, coleções ou arquivos para verificar uma exclusão.'
+            'Gerencie a exclusão definitiva de clientes, coleções, fotografias e vídeos.'
         )
     );
 
@@ -883,7 +1032,9 @@ function createManagementPanel() {
         ['photo', 'Fotografia'],
         ['video', 'Vídeo']
     ]) {
-        typeSelect.append(new Option(label, value));
+        typeSelect.append(
+            new Option(label, value)
+        );
     }
 
     typeField.append(typeSelect);
@@ -919,7 +1070,7 @@ function createManagementPanel() {
     const submit = element(
         'button',
         'danger-button',
-        'Simular exclusão'
+        'Excluir definitivamente'
     );
 
     submit.type = 'submit';
@@ -934,10 +1085,11 @@ function createManagementPanel() {
     panel.append(
         heading,
         form,
+
         element(
             'p',
             'management-note',
-            'Para selecionar várias fotografias ou vídeos, utilize os controles da própria coleção.'
+            'A exclusão é permanente e não poderá ser desfeita.'
         )
     );
 
@@ -958,20 +1110,32 @@ function createManagementPanel() {
     form.addEventListener('submit', async event => {
         event.preventDefault();
 
-        if (!target.value) {
-            status('Selecione um registro.', 'error');
+        if (state.processing || state.loading) {
             return;
         }
 
+        if (!target.value || target.disabled) {
+            status(
+                'Selecione um registro.',
+                'error'
+            );
+
+            return;
+        }
+
+        const type = typeSelect.value;
+        const id = target.value;
+
         submit.disabled = true;
+        submit.textContent = 'Processando...';
 
         try {
-            await runDeletion(
-                typeSelect.value,
-                target.value
-            );
+            await runDeletion(type, id);
+
         } finally {
             submit.disabled = false;
+            submit.textContent =
+                'Excluir definitivamente';
         }
     });
 }
@@ -983,17 +1147,33 @@ async function refreshManagementPanel() {
 
     const previous = select.value;
 
-    resetSelect(select, 'Selecione uma coleção');
+    resetSelect(
+        select,
+        'Selecione uma coleção'
+    );
 
     for (const album of state.albums) {
         if (isCleaning(album)) continue;
 
+        const client = state.clients.find(
+            item => item.id === album.client_id
+        );
+
         select.append(
-            new Option(album.title, album.id)
+            new Option(
+                `${album.title} — ${client?.name || 'Cliente'}`,
+                album.id
+            )
         );
     }
 
-    if (state.albums.some(a => a.id === previous)) {
+    if (
+        state.albums.some(
+            album =>
+                album.id === previous &&
+                !isCleaning(album)
+        )
+    ) {
         select.value = previous;
     }
 
@@ -1015,17 +1195,26 @@ async function refreshManagementTargets() {
     }
 
     const mediaType =
-        type === 'photo' || type === 'video';
+        type === 'photo' ||
+        type === 'video';
 
     albumField.hidden = !mediaType;
 
-    resetSelect(target, 'Selecione um registro');
+    albumSelect.required = mediaType;
+    albumSelect.disabled = !mediaType;
+
+    resetSelect(
+        target,
+        'Selecione um registro'
+    );
 
     target.disabled = false;
 
     if (type === 'client') {
         for (const client of state.clients) {
-            if (client.id === state.user.id) continue;
+            if (client.id === state.user.id) {
+                continue;
+            }
 
             target.append(
                 new Option(
@@ -1042,15 +1231,25 @@ async function refreshManagementTargets() {
         for (const album of state.albums) {
             if (isCleaning(album)) continue;
 
+            const client = state.clients.find(
+                item => item.id === album.client_id
+            );
+
             target.append(
-                new Option(album.title, album.id)
+                new Option(
+                    `${album.title} — ${client?.name || 'Cliente'}`,
+                    album.id
+                )
             );
         }
 
         return;
     }
 
-    if (!validId(albumSelect.value)) {
+    const albumId = albumSelect.value;
+
+    if (!validId(albumId)) {
+        target.disabled = true;
         return;
     }
 
@@ -1061,11 +1260,14 @@ async function refreshManagementTargets() {
             db
                 .from('studio_photos')
                 .select('id,filename,path')
-                .eq('album_id', albumSelect.value)
+                .eq('album_id', albumId)
                 .order('path')
         );
 
-        if (version !== state.managementVersion) {
+        if (
+            version !== state.managementVersion ||
+            !state.admin
+        ) {
             return;
         }
 
@@ -1073,7 +1275,9 @@ async function refreshManagementTargets() {
             const matches =
                 type === 'video'
                     ? isVideo(item)
-                    : !isVideo(item);
+                    : /\.(jpg|jpeg|png|webp)$/i.test(
+                        item.filename || ''
+                    );
 
             if (matches && validId(item.id)) {
                 target.append(
@@ -1093,12 +1297,19 @@ async function refreshManagementTargets() {
 }
 
 // ==================================================
-// 12. CONFIRMAÇÃO DE EXCLUSÃO
+// 12. CONFIRMAÇÃO DE EXCLUSÃO DEFINITIVA
 // ==================================================
 
 function confirmDeletion(message, names = []) {
     return new Promise(resolve => {
-        $('studioDeleteDialog')?.remove();
+        const previous = $('studioDeleteDialog');
+
+        if (previous?.open) {
+            resolve(false);
+            return;
+        }
+
+        previous?.remove();
 
         const dialog = element(
             'dialog',
@@ -1110,7 +1321,14 @@ function confirmDeletion(message, names = []) {
         const title = element(
             'h2',
             '',
-            'Verificar exclusão'
+            'Confirmar exclusão definitiva'
+        );
+
+        title.id = 'studioDeleteTitle';
+
+        dialog.setAttribute(
+            'aria-labelledby',
+            title.id
         );
 
         const description = element(
@@ -1122,8 +1340,31 @@ function confirmDeletion(message, names = []) {
         const warning = element(
             'div',
             'delete-warning',
-            'Modo de simulação. Nenhum registro ou arquivo será apagado.'
+            'ATENÇÃO: os registros e arquivos vinculados serão excluídos permanentemente. Esta ação não poderá ser desfeita.'
         );
+
+        const field = element(
+            'label',
+            'field'
+        );
+
+        field.append(
+            element(
+                'span',
+                '',
+                'Digite EXCLUIR para confirmar:'
+            )
+        );
+
+        const input = element('input');
+
+        input.type = 'text';
+        input.placeholder = 'EXCLUIR';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.maxLength = 20;
+
+        field.append(input);
 
         const actions = element(
             'div',
@@ -1141,19 +1382,30 @@ function confirmDeletion(message, names = []) {
         const confirm = element(
             'button',
             'danger-button',
-            'Concluir simulação'
+            'Excluir definitivamente'
         );
 
         confirm.type = 'button';
+        confirm.disabled = true;
 
         let accepted = false;
+
+        input.addEventListener('input', () => {
+            confirm.disabled =
+                input.value.trim() !== 'EXCLUIR';
+        });
 
         cancel.addEventListener('click', () => {
             dialog.close();
         });
 
         confirm.addEventListener('click', () => {
+            if (input.value.trim() !== 'EXCLUIR') {
+                return;
+            }
+
             accepted = true;
+
             dialog.close();
         });
 
@@ -1186,31 +1438,171 @@ function confirmDeletion(message, names = []) {
             dialog.append(list);
         }
 
-        dialog.append(warning, actions);
+        dialog.append(
+            warning,
+            field,
+            actions
+        );
 
-        dialog.addEventListener('close', () => {
-            dialog.remove();
-            resolve(accepted);
-        }, { once: true });
+        dialog.addEventListener(
+            'close',
+            () => {
+                dialog.remove();
+                resolve(accepted);
+            },
+            { once: true }
+        );
 
         document.body.append(dialog);
 
-        dialog.showModal();
+        try {
+            dialog.showModal();
+            input.focus();
+
+        } catch (error) {
+            dialog.remove();
+
+            console.error(error);
+
+            resolve(false);
+        }
     });
 }
 
 // ==================================================
-// 13. SIMULAÇÃO DE EXCLUSÃO INDIVIDUAL
+// 13. EXCLUSÃO DEFINITIVA INDIVIDUAL
 // ==================================================
 
-async function simulateDeletion(type, id) {
+async function getDeletionDetails(type, id) {
     requireAdmin();
 
     if (
         !validId(id) ||
-        !['client', 'album', 'photo', 'video'].includes(type)
+        ![
+            'client',
+            'album',
+            'photo',
+            'video'
+        ].includes(type)
     ) {
         throw new Error('Registro inválido.');
+    }
+
+    if (type === 'client') {
+        if (id === state.user.id) {
+            throw new Error(
+                'Não é possível excluir sua própria conta.'
+            );
+        }
+
+        const client = check(
+            await db
+                .from('studio_clients')
+                .select('id,name,email')
+                .eq('id', id)
+                .single()
+        );
+
+        if (
+            !client.email?.endsWith(
+                CONFIG.clientSuffix
+            )
+        ) {
+            throw new Error(
+                'A conta não está identificada como exclusiva do S7 Studio.'
+            );
+        }
+
+        return {
+            id: client.id,
+            name: client.name,
+            message:
+                `Excluir o cliente "${client.name}" e todas as suas coleções?`
+        };
+    }
+
+    if (type === 'album') {
+        const album = await getAlbum(id);
+
+        if (isCleaning(album)) {
+            throw new Error(
+                'Esta coleção já está em processo de exclusão.'
+            );
+        }
+
+        return {
+            id: album.id,
+            name: album.title,
+            message:
+                `Excluir a coleção "${album.title}" e todos os seus arquivos? O cadastro do cliente será preservado.`
+        };
+    }
+
+    const media = check(
+        await db
+            .from('studio_photos')
+            .select('id,album_id,filename,path')
+            .eq('id', id)
+            .single()
+    );
+
+    const album = await getAlbum(media.album_id);
+
+    if (isCleaning(album)) {
+        throw new Error(
+            'Esta coleção está em processo de exclusão.'
+        );
+    }
+
+    const prefix =
+        `${album.client_id}/${album.id}/`;
+
+    if (
+        !media.path?.startsWith(prefix) ||
+        media.path.includes('..') ||
+        media.path.includes('\\')
+    ) {
+        throw new Error(
+            'Caminho de armazenamento inválido.'
+        );
+    }
+
+    const validType =
+        type === 'video'
+            ? isVideo(media)
+            : /\.(jpg|jpeg|png|webp)$/i.test(
+                media.filename || ''
+            );
+
+    if (!validType) {
+        throw new Error(
+            'O tipo de arquivo não corresponde ao registro.'
+        );
+    }
+
+    return {
+        id: media.id,
+        name: media.filename,
+        message:
+            `Excluir definitivamente "${media.filename}"?`
+    };
+}
+
+async function executeRealDeletion(type, id) {
+    requireAdmin();
+
+    if (
+        !validId(id) ||
+        ![
+            'client',
+            'album',
+            'photo',
+            'video'
+        ].includes(type)
+    ) {
+        throw new Error(
+            'Identificação de exclusão inválida.'
+        );
     }
 
     const result = await invokeFunction(
@@ -1218,21 +1610,21 @@ async function simulateDeletion(type, id) {
         {
             type,
             id,
-            dry_run: true
+            dry_run: false,
+            confirmation: 'EXCLUIR'
         }
     );
 
     if (
         result?.success !== true ||
-        result.dry_run !== true ||
-        !result.result
+        result.dry_run !== false
     ) {
         throw new Error(
-            'Não foi possível validar a simulação.'
+            'O servidor não confirmou a exclusão definitiva.'
         );
     }
 
-    return result.result;
+    return result;
 }
 
 async function runDeletion(type, id) {
@@ -1245,40 +1637,87 @@ async function runDeletion(type, id) {
 
     state.processing = true;
 
+    const version = state.sessionVersion;
+
+    let requestStarted = false;
+
     try {
         requireAdmin();
 
-        const result = await simulateDeletion(type, id);
-
-        const name =
-            result.name ||
-            result.title ||
-            result.filename ||
-            'Registro selecionado';
-
-        const confirmed = await confirmDeletion(
-            `Registro: ${name}`
+        const details = await getDeletionDetails(
+            type,
+            id
         );
 
+        requireSession(version);
+
+        const confirmed = await confirmDeletion(
+            details.message
+        );
+
+        requireSession(version);
+
         if (!confirmed) {
+            status('');
+
             return {
                 success: false,
                 cancelled: true
             };
         }
 
+        requireAdmin();
+
         status(
-            'Simulação concluída. Nenhum arquivo foi excluído.',
-            'success'
+            'Realizando exclusão definitiva...',
+            'loading'
         );
 
-        return {
-            success: true,
-            dry_run: true
+        requestStarted = true;
+
+        const result = await executeRealDeletion(
+            type,
+            id
+        );
+
+        requireSession(version);
+
+        const messages = {
+            client:
+                'Cliente excluído com sucesso.',
+            album:
+                'Coleção excluída com sucesso.',
+            photo:
+                'Fotografia excluída com sucesso.',
+            video:
+                'Vídeo excluído com sucesso.'
         };
 
+        await reloadAfterChange(
+            messages[type] ||
+            'Registro excluído com sucesso.'
+        );
+
+        return result;
+
     } catch (error) {
-        status(friendlyError(error), 'error');
+        console.error(error);
+
+        if (sessionActive(version)) {
+            if (requestStarted) {
+                try {
+                    await load();
+
+                } catch (reloadError) {
+                    console.error(reloadError);
+                }
+            }
+
+            status(
+                friendlyError(error),
+                'error'
+            );
+        }
 
         return {
             success: false,
@@ -1291,11 +1730,14 @@ async function runDeletion(type, id) {
 }
 
 function deleteAlbum(albumId) {
-    return runDeletion('album', albumId);
+    return runDeletion(
+        'album',
+        albumId
+    );
 }
 
 // ==================================================
-// 14. SIMULAÇÃO DE EXCLUSÃO MÚLTIPLA
+// 14. EXCLUSÃO DEFINITIVA MÚLTIPLA
 // ==================================================
 
 async function deleteMedia({
@@ -1313,15 +1755,22 @@ async function deleteMedia({
 
     const version = state.sessionVersion;
 
+    let deletedFiles = 0;
+    let requestStarted = false;
+
     try {
         requireAdmin();
 
         if (!validId(albumId)) {
-            throw new Error('Coleção inválida.');
+            throw new Error(
+                'Coleção inválida.'
+            );
         }
 
         if (!Array.isArray(mediaIds)) {
-            throw new Error('Seleção inválida.');
+            throw new Error(
+                'Seleção inválida.'
+            );
         }
 
         const ids = [...new Set(mediaIds)];
@@ -1330,10 +1779,14 @@ async function deleteMedia({
             !ids.length ||
             ids.some(id => !validId(id))
         ) {
-            throw new Error('Arquivos inválidos.');
+            throw new Error(
+                'Arquivos inválidos.'
+            );
         }
 
         const album = await getAlbum(albumId);
+
+        requireSession(version);
 
         if (isCleaning(album)) {
             throw new Error(
@@ -1358,7 +1811,9 @@ async function deleteMedia({
             const records = check(
                 await db
                     .from('studio_photos')
-                    .select('id,album_id,path,filename')
+                    .select(
+                        'id,album_id,path,filename'
+                    )
                     .eq('album_id', albumId)
                     .in('id', batch)
             ) || [];
@@ -1385,33 +1840,27 @@ async function deleteMedia({
                     'Caminho de arquivo inválido.'
                 );
             }
-        }
 
-        for (const [index, item] of media.entries()) {
-            requireSession(version);
-
-            status(
-                `Verificando ${index + 1} de ${media.length} arquivos...`,
-                'loading'
-            );
-
-            const result = await simulateDeletion(
-                isVideo(item) ? 'video' : 'photo',
-                item.id
-            );
-
-            if (result.id !== item.id) {
+            if (
+                !/\.(jpg|jpeg|png|webp|mp4|mov|webm)$/i
+                    .test(item.filename || '')
+            ) {
                 throw new Error(
-                    'A identificação do arquivo não corresponde.'
+                    'Formato de arquivo inválido.'
                 );
             }
         }
 
-        const videos = media.filter(isVideo).length;
+        const videos = media.filter(
+            isVideo
+        ).length;
+
         const photos = media.length - videos;
 
+        requireSession(version);
+
         const confirmed = await confirmDeletion(
-            `${photos} fotografia(s) e ${videos} vídeo(s) da coleção "${album.title}".`,
+            `Excluir ${photos} fotografia(s) e ${videos} vídeo(s) da coleção "${album.title}"?`,
             media.map(item => item.filename)
         );
 
@@ -1422,28 +1871,70 @@ async function deleteMedia({
 
             return {
                 success: false,
-                cancelled: true
+                cancelled: true,
+                deleted_files: 0
             };
         }
 
-        status(
-            'Simulação concluída. Nenhum arquivo foi excluído.',
-            'success'
+        for (const item of media) {
+            requireSession(version);
+            requireAdmin();
+
+            status(
+                `Excluindo ${deletedFiles + 1} de ${media.length} arquivos...`,
+                'loading'
+            );
+
+            const type = isVideo(item)
+                ? 'video'
+                : 'photo';
+
+            requestStarted = true;
+
+            await executeRealDeletion(
+                type,
+                item.id
+            );
+
+            deletedFiles++;
+        }
+
+        requireSession(version);
+
+        await reloadAfterChange(
+            `${deletedFiles} arquivo(s) excluído(s) definitivamente.`
         );
 
         return {
             success: true,
-            dry_run: true,
-            validated_files: media.length,
-            deleted_files: 0
+            dry_run: false,
+            deleted_files: deletedFiles
         };
 
     } catch (error) {
-        status(friendlyError(error), 'error');
+        console.error(error);
+
+        const message =
+            `${deletedFiles} exclusão(ões) confirmada(s). ` +
+            friendlyError(error);
+
+        if (sessionActive(version)) {
+            if (requestStarted) {
+                try {
+                    await load();
+
+                } catch (reloadError) {
+                    console.error(reloadError);
+                }
+            }
+
+            status(message, 'error');
+        }
 
         return {
             success: false,
-            error: friendlyError(error)
+            deleted_files: deletedFiles,
+            error: message
         };
 
     } finally {
@@ -1458,14 +1949,19 @@ async function deleteMedia({
 function bindForm(id, handler, loadingLabel) {
     const form = $(id);
 
+    if (!form) return;
+
     form.addEventListener('submit', async event => {
         event.preventDefault();
 
         if (
             state.processing ||
             state.loading ||
-            !state.admin
-        ) return;
+            !state.admin ||
+            state.redirecting
+        ) {
+            return;
+        }
 
         if (!form.reportValidity()) return;
 
@@ -1474,6 +1970,8 @@ function bindForm(id, handler, loadingLabel) {
         const button = form.querySelector(
             'button[type="submit"]'
         );
+
+        if (!button) return;
 
         const originalText = button.textContent;
 
@@ -1523,7 +2021,10 @@ function bindForm(id, handler, loadingLabel) {
 
 bindForm(
     'clientForm',
+
     async form => {
+        const version = state.sessionVersion;
+
         const name = String(
             form.get('name') || ''
         ).trim();
@@ -1537,7 +2038,9 @@ bindForm(
         );
 
         if (!name || name.length > 120) {
-            throw new Error('Informe um nome válido.');
+            throw new Error(
+                'Informe um nome válido.'
+            );
         }
 
         if (!/^[a-z0-9._-]{3,40}$/.test(username)) {
@@ -1564,18 +2067,29 @@ bindForm(
             }
         );
 
+        requireSession(version);
+
+        if (result?.success !== true) {
+            throw new Error(
+                'Não foi possível confirmar o cadastro.'
+            );
+        }
+
         $('clientForm').reset();
 
         await reloadAfterChange(
             'Cliente cadastrado com sucesso.'
         );
 
-        if (state.clients.some(
-            client => client.id === result?.id
-        )) {
+        if (
+            state.clients.some(
+                client => client.id === result?.id
+            )
+        ) {
             $('clients').value = result.id;
         }
     },
+
     'Cadastrando...'
 );
 
@@ -1585,7 +2099,10 @@ bindForm(
 
 bindForm(
     'albumForm',
+
     async form => {
+        const version = state.sessionVersion;
+
         const clientId = form.get('client');
 
         const title = String(
@@ -1594,7 +2111,9 @@ bindForm(
 
         if (
             !validId(clientId) ||
-            !state.clients.some(c => c.id === clientId)
+            !state.clients.some(
+                client => client.id === clientId
+            )
         ) {
             throw new Error(
                 'Selecione um cliente válido.'
@@ -1614,11 +2133,14 @@ bindForm(
                     client_id: clientId,
                     title,
                     published_at: null,
-                    expires_at: null
+                    expires_at: null,
+                    intro_enabled: false
                 })
                 .select()
                 .single()
         );
+
+        requireSession(version);
 
         $('albumForm').reset();
 
@@ -1630,6 +2152,7 @@ bindForm(
 
         updateMediaSelection();
     },
+
     'Criando coleção...'
 );
 
@@ -1666,7 +2189,10 @@ async function getNextMediaSequence(album) {
             const number = Number(match[1]);
 
             if (Number.isSafeInteger(number)) {
-                maximum = Math.max(maximum, number);
+                maximum = Math.max(
+                    maximum,
+                    number
+                );
             }
         }
     }
@@ -1727,10 +2253,13 @@ function validateFile(file) {
 
 function updateMediaSelection() {
     const input = $('photos');
+    const albumSelect = $('albums');
+
+    if (!input || !albumSelect) return;
 
     const files = [...(input.files || [])];
 
-    const option = $('albums').selectedOptions[0];
+    const option = albumSelect.selectedOptions[0];
 
     const title = option?.dataset.title || '';
 
@@ -1747,6 +2276,7 @@ function updateMediaSelection() {
 
             if (validated.type.startsWith('video/')) {
                 videos++;
+
             } else {
                 photos++;
             }
@@ -1761,8 +2291,11 @@ function updateMediaSelection() {
     $('mediaSummary').hidden = !files.length;
 
     $('selectedPhotoCount').textContent = photos;
+
     $('selectedVideoCount').textContent = videos;
-    $('selectedTotalSize').textContent = formatBytes(bytes);
+
+    $('selectedTotalSize').textContent =
+        formatBytes(bytes);
 
     $('clearMediaSelection').hidden = !files.length;
 
@@ -1770,13 +2303,18 @@ function updateMediaSelection() {
         ? `${files.length} arquivo(s) selecionado(s)`
         : 'Selecionar fotografias e vídeos';
 
-    $('uploadDescription').textContent = errorMessage ||
-        (files.length
-            ? 'Arquivos preparados para envio.'
-            : 'Toque ou clique para escolher os arquivos.');
+    $('uploadDescription').textContent =
+        errorMessage ||
+        (
+            files.length
+                ? 'Arquivos preparados para envio.'
+                : 'Toque ou clique para escolher os arquivos.'
+        );
 
     const panel = $('filenamePanel');
     const preview = $('filenamePreview');
+
+    if (!panel || !preview) return;
 
     panel.hidden = !title || !files.length;
 
@@ -1786,7 +2324,10 @@ function updateMediaSelection() {
 
     $('filenameCollection').textContent = title;
 
-    for (const [index, file] of files.slice(0, 6).entries()) {
+    for (
+        const [index, file]
+        of files.slice(0, 6).entries()
+    ) {
         const extension = file.name
             .split('.')
             .pop()
@@ -1825,17 +2366,17 @@ function updateMediaSelection() {
     }
 }
 
-$('photos').addEventListener(
+$('photos')?.addEventListener(
     'change',
     updateMediaSelection
 );
 
-$('albums').addEventListener(
+$('albums')?.addEventListener(
     'change',
     updateMediaSelection
 );
 
-$('clearMediaSelection').addEventListener(
+$('clearMediaSelection')?.addEventListener(
     'click',
     () => {
         if (state.processing) return;
@@ -1846,9 +2387,14 @@ $('clearMediaSelection').addEventListener(
     }
 );
 
-$('uploadForm').addEventListener('reset', () => {
-    requestAnimationFrame(updateMediaSelection);
-});
+$('uploadForm')?.addEventListener(
+    'reset',
+    () => {
+        requestAnimationFrame(
+            updateMediaSelection
+        );
+    }
+);
 
 // ==================================================
 // 21. UPLOAD PRIVADO
@@ -1856,12 +2402,15 @@ $('uploadForm').addEventListener('reset', () => {
 
 bindForm(
     'uploadForm',
+
     async (form, button) => {
         const version = state.sessionVersion;
 
         const albumId = form.get('album');
 
         const album = await getAlbum(albumId);
+
+        requireSession(version);
 
         if (!canUpload(album)) {
             throw new Error(
@@ -1870,7 +2419,9 @@ bindForm(
         }
 
         const files = form.getAll('photos').filter(
-            file => file instanceof File && file.name
+            file =>
+                file instanceof File &&
+                file.name
         );
 
         if (!files.length) {
@@ -1881,9 +2432,13 @@ bindForm(
 
         const validated = files.map(validateFile);
 
-        const bucket = db.storage.from(CONFIG.bucket);
+        const bucket = db.storage.from(
+            CONFIG.bucket
+        );
 
-        let sequence = await getNextMediaSequence(album);
+        let sequence = await getNextMediaSequence(
+            album
+        );
 
         let uploaded = 0;
 
@@ -1893,6 +2448,7 @@ bindForm(
 
         progress.hidden = false;
 
+        progressBar.max = 100;
         progressBar.value = 0;
 
         try {
@@ -1912,11 +2468,12 @@ bindForm(
                     );
                 }
 
-                const filename = generateMediaFilename(
-                    album.title,
-                    sequence,
-                    item.extension
-                );
+                const filename =
+                    generateMediaFilename(
+                        album.title,
+                        sequence,
+                        item.extension
+                    );
 
                 const path =
                     `${album.client_id}/${album.id}/` +
@@ -1966,10 +2523,13 @@ bindForm(
                     );
 
                 } catch (error) {
-                    // Verifica se o registro foi criado antes
-                    // de remover um possível arquivo órfão.
+
+                    // Verifica se o registro foi criado
+                    // antes de remover um arquivo órfão.
 
                     try {
+                        requireSession(version);
+
                         const existing = check(
                             await db
                                 .from('studio_photos')
@@ -1980,7 +2540,9 @@ bindForm(
 
                         if (!existing) {
                             check(
-                                await bucket.remove([path])
+                                await bucket.remove([
+                                    path
+                                ])
                             );
                         }
 
@@ -1998,7 +2560,8 @@ bindForm(
                 sequence++;
 
                 const percent = Math.round(
-                    uploaded / validated.length * 100
+                    uploaded /
+                    validated.length * 100
                 );
 
                 progressBar.value = percent;
@@ -2006,6 +2569,8 @@ bindForm(
                 progressText.textContent =
                     `${uploaded} de ${validated.length} arquivos · ${percent}%`;
             }
+
+            requireSession(version);
 
             $('photos').value = '';
 
@@ -2023,6 +2588,7 @@ bindForm(
             if (sessionActive(version)) {
                 try {
                     await load();
+
                 } catch (reloadError) {
                     console.error(reloadError);
                 }
@@ -2037,6 +2603,7 @@ bindForm(
             progress.hidden = true;
         }
     },
+
     'Preparando arquivos...'
 );
 
@@ -2049,8 +2616,11 @@ async function refreshExpiration() {
         !state.user ||
         state.processing ||
         state.loading ||
+        state.introPlaying ||
         state.redirecting
-    ) return;
+    ) {
+        return;
+    }
 
     if (!state.admin) {
         const expired = state.albums.some(
@@ -2058,7 +2628,9 @@ async function refreshExpiration() {
         );
 
         if (expired) {
-            closeGalleryPreviews($('albumList'));
+            closeGalleryPreviews(
+                $('albumList')
+            );
 
             await load();
 
@@ -2066,12 +2638,14 @@ async function refreshExpiration() {
         }
     }
 
+    const expirationBoxes = [
+        ...document.querySelectorAll(
+            '[data-s7-expiration]'
+        )
+    ];
+
     for (const album of state.albums) {
-        const box = [
-            ...document.querySelectorAll(
-                '[data-s7-expiration]'
-            )
-        ].find(
+        const box = expirationBoxes.find(
             item =>
                 item.dataset.s7Expiration === album.id
         );
@@ -2091,7 +2665,8 @@ async function refreshExpiration() {
         );
 
         if (label) {
-            label.textContent = expiration.label;
+            label.textContent =
+                expiration.label;
         }
 
         if (fill) {
@@ -2104,16 +2679,24 @@ async function refreshExpiration() {
 function startExpirationMonitor() {
     clearInterval(state.expirationTimer);
 
-    state.expirationTimer = setInterval(() => {
-        refreshExpiration().catch(console.error);
-    }, CONFIG.refreshInterval);
+    state.expirationTimer = setInterval(
+        () => {
+            refreshExpiration().catch(
+                console.error
+            );
+        },
+        CONFIG.refreshInterval
+    );
 }
 
 document.addEventListener(
     'visibilitychange',
+
     () => {
         if (!document.hidden) {
-            refreshExpiration().catch(console.error);
+            refreshExpiration().catch(
+                console.error
+            );
         }
     }
 );
@@ -2122,8 +2705,9 @@ document.addEventListener(
 // 23. ENCERRAR SESSÃO
 // ==================================================
 
-$('logout').addEventListener(
+$('logout')?.addEventListener(
     'click',
+
     async () => {
         if (state.processing) {
             status(
@@ -2144,7 +2728,10 @@ $('logout').addEventListener(
             redirectToLogin();
 
         } catch (error) {
-            status(friendlyError(error), 'error');
+            status(
+                friendlyError(error),
+                'error'
+            );
 
             $('logout').disabled = false;
         }
@@ -2156,9 +2743,31 @@ $('logout').addEventListener(
 // ==================================================
 
 async function initialize() {
+    if (
+        state.initializing ||
+        state.redirecting
+    ) {
+        return;
+    }
+
+    state.initializing = true;
+
+    state.introChecked = false;
+    state.introPlaying = false;
+
     $('sessionLoading').hidden = false;
+
+    $('sessionLoading').setAttribute(
+        'aria-busy',
+        'true'
+    );
+
     $('sessionSpinner').hidden = false;
     $('retrySession').hidden = true;
+
+    $('admin').hidden = true;
+    $('gallery').hidden = true;
+    $('logout').hidden = true;
 
     $('sessionLoadingText').textContent =
         'Verificando seu acesso privado...';
@@ -2203,6 +2812,8 @@ async function initialize() {
             return;
         }
 
+        if (state.redirecting) return;
+
         state.user = userResult.data.user;
 
         const version = ++state.sessionVersion;
@@ -2234,6 +2845,9 @@ async function initialize() {
         if (!state.redirecting) {
             sessionError(error);
         }
+
+    } finally {
+        state.initializing = false;
     }
 }
 
@@ -2241,21 +2855,65 @@ async function initialize() {
 // 25. EVENTOS DE AUTENTICAÇÃO
 // ==================================================
 
-db.auth.onAuthStateChange(event => {
-    if (event === 'SIGNED_OUT') {
-        setTimeout(redirectToLogin, 0);
-    }
-});
+db.auth.onAuthStateChange(
+    (event, session) => {
+        if (event === 'SIGNED_OUT') {
+            setTimeout(
+                redirectToLogin,
+                0
+            );
 
-$('retrySession').addEventListener(
-    'click',
-    () => window.location.reload()
+            return;
+        }
+
+        if (
+            event === 'SIGNED_IN' &&
+            state.user &&
+            session?.user?.id &&
+            session.user.id !== state.user.id
+        ) {
+            setTimeout(() => {
+                window.location.reload();
+            }, 0);
+        }
+    }
 );
+
+$('retrySession')?.addEventListener(
+    'click',
+
+    () => {
+        window.location.reload();
+    }
+);
+
+// ==================================================
+// 26. RESTAURAÇÃO DA PÁGINA
+// ==================================================
+//
+// Quando o navegador restaura a galeria pelo botão
+// voltar, verifica novamente o acesso e a abertura.
+//
+// ==================================================
+
+window.addEventListener(
+    'pageshow',
+
+    event => {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    }
+);
+
+// ==================================================
+// 27. INICIALIZAÇÃO DO S7 STUDIO
+// ==================================================
 
 initialize();
 
 // ==================================================
-// FIM — S7 STUDIO
+// FIM — S7 STUDIO 4.5
 // Audiovisual por Sarah Oliveira
 // Desenvolvido por @s7systems
 // ==================================================

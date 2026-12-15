@@ -1,124 +1,326 @@
-
 import './studio-intro.css';
 
-// ==========================================
-// S7 STUDIO — CINEMATIC EXPERIENCE
+// ======================================================
+// S7 STUDIO — CINEMATIC EXPERIENCE 5.1
 // Audiovisual por Sarah Oliveira
 // Desenvolvido por @s7systems
-// ==========================================
+// ======================================================
 
 const BUCKET = 'studio-private';
 
+const LOGO = '/logo.png';
+
 const DEFAULT_PHRASE =
     'O instante passou. A memória ficou.';
+
+const CONFIG = Object.freeze({
+    minDuration: 2,
+    maxDuration: 6,
+    defaultDuration: 3,
+    imageTimeout: 5000,
+    requestTimeout: 8000,
+    safetyTimeout: 20000,
+    exitDuration: 650,
+    signedUrlDuration: 120,
+    pageSize: 500,
+    batchSize: 100
+});
 
 let currentIntro = null;
 let currentEditor = null;
 
 const viewedAlbums = new Set();
 
+// ======================================================
+// UTILITÁRIOS
+// ======================================================
+
 function create(tag, className = '', text = '') {
 
-    const el = document.createElement(tag);
+    const element = document.createElement(tag);
 
-    if (className) el.className = className;
+    if (className) {
+        element.className = className;
+    }
 
-    if (text) el.textContent = text;
+    if (text) {
+        element.textContent = text;
+    }
 
-    return el;
+    return element;
 }
 
 function button(label, className = '') {
 
-    const el = create('button', className, label);
+    const element = create(
+        'button',
+        className,
+        label
+    );
 
-    el.type = 'button';
+    element.type = 'button';
 
-    return el;
+    return element;
 }
 
 function check(result) {
 
-    if (result.error) throw result.error;
-
-    return result.data;
-}
-
-function validPhoto(photo, album) {
-
-    return Boolean(
-        photo?.path &&
-        /\.(jpg|jpeg|png|webp)$/i.test(
-            photo.filename || ''
-        ) &&
-        photo.path.startsWith(
-            `${album.client_id}/${album.id}/`
-        )
-    );
-}
-
-function available(album) {
-
-    if (!album || album.cleanup_started_at) {
-        return false;
+    if (result?.error) {
+        throw result.error;
     }
 
-    if (!album.expires_at) return true;
+    return result?.data;
+}
 
-    const expires = Date.parse(album.expires_at);
+function normalizePhrase(value) {
 
-    return Number.isFinite(expires) &&
-        expires > Date.now();
+    return (
+        String(value ?? '').trim() ||
+        DEFAULT_PHRASE
+    ).slice(0, 120);
 }
 
 function duration(value) {
 
     const seconds = Number(value);
 
-    return Number.isFinite(seconds)
-        ? Math.max(2, Math.min(6, seconds))
-        : 3;
+    if (!Number.isFinite(seconds) || seconds <= 0) {
+        return CONFIG.defaultDuration;
+    }
+
+    return Math.max(
+        CONFIG.minDuration,
+        Math.min(
+            CONFIG.maxDuration,
+            Math.round(seconds)
+        )
+    );
 }
 
-async function signedPhoto(db, path, album) {
+function reducedMotion() {
 
-    if (!path || !available(album)) return '';
+    return window.matchMedia(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
+}
+
+function available(album) {
+
+    if (
+        !album?.id ||
+        !album?.client_id ||
+        album.cleanup_started_at
+    ) {
+        return false;
+    }
+
+    if (!album.expires_at) {
+        return true;
+    }
+
+    const expires = Date.parse(album.expires_at);
+
+    return (
+        Number.isFinite(expires) &&
+        expires > Date.now()
+    );
+}
+
+function validPath(path, album) {
+
+    if (typeof path !== 'string') {
+        return false;
+    }
 
     const prefix =
         `${album.client_id}/${album.id}/`;
 
-    if (!path.startsWith(prefix)) return '';
+    return (
+        path.startsWith(prefix) &&
+        !path.includes('\\') &&
+        !path.split('/').includes('..') &&
+        /\.(jpg|jpeg|png|webp)$/i.test(path)
+    );
+}
 
-    let seconds = 120;
+function validPhoto(photo, album) {
+
+    return Boolean(
+        photo &&
+        validPath(photo.path, album) &&
+        /\.(jpg|jpeg|png|webp)$/i.test(
+            photo.filename || ''
+        )
+    );
+}
+
+function getClientName(client) {
+
+    if (Array.isArray(client)) {
+        client = client[0];
+    }
+
+    if (typeof client === 'string') {
+        return client.trim();
+    }
+
+    return String(
+        client?.name ||
+        client?.full_name ||
+        ''
+    ).trim();
+}
+
+function delay(ms, signal) {
+
+    return new Promise(resolve => {
+
+        if (signal?.aborted) {
+            resolve(false);
+            return;
+        }
+
+        let timer;
+
+        function finish(result) {
+
+            clearTimeout(timer);
+
+            signal?.removeEventListener(
+                'abort',
+                abort
+            );
+
+            resolve(result);
+        }
+
+        function abort() {
+            finish(false);
+        }
+
+        timer = setTimeout(
+            () => finish(true),
+            ms
+        );
+
+        signal?.addEventListener(
+            'abort',
+            abort,
+            { once: true }
+        );
+    });
+}
+
+async function withTimeout(
+    task,
+    ms,
+    fallback = null,
+    signal
+) {
+
+    const controller = new AbortController();
+
+    const abort = () => controller.abort();
+
+    if (signal?.aborted) {
+        controller.abort();
+    }
+
+    signal?.addEventListener(
+        'abort',
+        abort,
+        { once: true }
+    );
+
+    try {
+
+        return await Promise.race([
+
+            Promise.resolve(task),
+
+            delay(ms, controller.signal)
+                .then(() => fallback)
+
+        ]);
+
+    } finally {
+
+        controller.abort();
+
+        signal?.removeEventListener(
+            'abort',
+            abort
+        );
+    }
+}
+
+function nextFrame() {
+
+    return new Promise(resolve => {
+        requestAnimationFrame(resolve);
+    });
+}
+
+// ======================================================
+// URL PRIVADA DA FOTOGRAFIA
+// ======================================================
+
+async function signedPhoto(db, path, album) {
+
+    if (
+        !available(album) ||
+        !validPath(path, album)
+    ) {
+        return '';
+    }
+
+    let seconds = CONFIG.signedUrlDuration;
 
     if (album.expires_at) {
 
         const remaining = Math.floor(
-            (Date.parse(album.expires_at) -
-                Date.now()) / 1000
+            (
+                Date.parse(album.expires_at) -
+                Date.now()
+            ) / 1000
         );
 
-        if (remaining <= 0) return '';
+        if (remaining <= 0) {
+            return '';
+        }
 
-        seconds = Math.min(seconds, remaining);
+        seconds = Math.min(
+            seconds,
+            remaining
+        );
     }
 
-    const data = check(
-        await db.storage
-            .from(BUCKET)
-            .createSignedUrl(path, seconds)
-    );
+    const result = await db.storage
+        .from(BUCKET)
+        .createSignedUrl(path, seconds);
+
+    const data = check(result);
 
     return data?.signedUrl || '';
 }
 
-function waitForImage(image, url) {
+// ======================================================
+// PRÉ-CARREGAMENTO DA FOTOGRAFIA
+// ======================================================
+
+function waitForImage(image, url, signal) {
 
     return new Promise(resolve => {
 
-        let finished = false;
+        if (!url || signal?.aborted) {
+            resolve(false);
+            return;
+        }
 
-        const finish = success => {
+        let finished = false;
+        let timer;
+
+        function finish(success) {
 
             if (finished) return;
 
@@ -126,38 +328,70 @@ function waitForImage(image, url) {
 
             clearTimeout(timer);
 
-            image.onload = null;
-            image.onerror = null;
+            image.removeEventListener(
+                'load',
+                loaded
+            );
+
+            image.removeEventListener(
+                'error',
+                failed
+            );
+
+            signal?.removeEventListener(
+                'abort',
+                failed
+            );
 
             resolve(success);
-        };
+        }
 
-        const timer = setTimeout(
-            () => finish(false),
-            4000
+        function loaded() {
+            finish(image.naturalWidth > 0);
+        }
+
+        function failed() {
+            finish(false);
+        }
+
+        image.addEventListener(
+            'load',
+            loaded,
+            { once: true }
         );
 
-        image.onload = () => finish(true);
+        image.addEventListener(
+            'error',
+            failed,
+            { once: true }
+        );
 
-        image.onerror = () => finish(false);
+        signal?.addEventListener(
+            'abort',
+            failed,
+            { once: true }
+        );
+
+        timer = setTimeout(
+            failed,
+            CONFIG.imageTimeout
+        );
 
         image.src = url;
+
+        if (image.complete) {
+            loaded();
+        }
     });
 }
 
-// ==========================================
+// ======================================================
 // ENCERRAR APRESENTAÇÃO
-// ==========================================
+// ======================================================
 
 export function closeStudioIntro() {
 
-    if (!currentIntro) return;
-
-    const intro = currentIntro;
-
-    currentIntro = null;
-
-    intro.finish();
+    currentIntro?.finish();
 }
 
 export function resetStudioIntro() {
@@ -171,14 +405,357 @@ export function resetStudioIntro() {
     }
 }
 
-// ==========================================
+// ======================================================
+// CONSTRUIR INTERFACE CINEMATOGRÁFICA
+// ======================================================
+
+function buildIntro({
+    album,
+    client,
+    preview,
+    phrase,
+    seconds
+}) {
+
+    const root = create(
+        'dialog',
+        's7-intro'
+    );
+
+    root.setAttribute(
+        'aria-label',
+        'Apresentação da coleção'
+    );
+
+    root.style.setProperty(
+        '--s7-intro-duration',
+        `${seconds}s`
+    );
+
+    root.classList.add('is-loading');
+
+    if (preview) {
+        root.classList.add('is-preview');
+    }
+
+    // Fundo desfocado
+
+    const background = create(
+        'div',
+        's7-intro-background'
+    );
+
+    // Fotografia principal
+
+    const photo = create(
+        'img',
+        's7-intro-photo'
+    );
+
+    photo.alt = '';
+    photo.hidden = true;
+    photo.decoding = 'async';
+    photo.draggable = false;
+
+    // Camadas cinematográficas
+
+    const overlay = create(
+        'div',
+        's7-intro-overlay'
+    );
+
+    const vignette = create(
+        'div',
+        's7-intro-vignette'
+    );
+
+    const grain = create(
+        'div',
+        's7-intro-grain'
+    );
+
+    // Moldura
+
+    const frame = create(
+        'div',
+        's7-intro-frame'
+    );
+
+    [
+        'top-left',
+        'top-right',
+        'bottom-left',
+        'bottom-right'
+    ].forEach(position => {
+
+        frame.append(
+            create(
+                'span',
+                `s7-intro-corner ${position}`
+            )
+        );
+    });
+
+    // Identidade visual
+
+    const brand = create(
+        'div',
+        's7-intro-brand'
+    );
+
+    const logo = create('img');
+
+    logo.src = LOGO;
+    logo.alt = 'S7 Studio';
+
+    const brandText = create(
+        'div',
+        's7-intro-brand-text'
+    );
+
+    brandText.append(
+
+        create(
+            'strong',
+            '',
+            'S7 STUDIO'
+        ),
+
+        create(
+            'span',
+            '',
+            'BEYOND THE MOMENT'
+        )
+    );
+
+    brand.append(
+        logo,
+        brandText
+    );
+
+    // Identificação da coleção
+
+    const collection = create(
+        'div',
+        's7-intro-collection'
+    );
+
+    collection.append(
+
+        create(
+            'span',
+            's7-intro-live-dot'
+        ),
+
+        create(
+            'span',
+            '',
+            preview
+                ? 'PREVIEW EXPERIENCE'
+                : 'PRIVATE COLLECTION'
+        )
+    );
+
+    // Conteúdo principal
+
+    const content = create(
+        'div',
+        's7-intro-content'
+    );
+
+    const eyebrow = create(
+        'span',
+        's7-intro-eyebrow',
+        'UMA HISTÓRIA. UM OLHAR.'
+    );
+
+    const clientName = getClientName(client);
+
+    const welcome = create(
+        'p',
+        's7-intro-welcome',
+        clientName
+            ? `Uma coleção especial para ${clientName}`
+            : 'Uma coleção especial para você'
+    );
+
+    const title = create(
+        'h2',
+        's7-intro-title',
+        normalizePhrase(phrase)
+    );
+
+    const collectionTitle = create(
+        'p',
+        's7-intro-collection-title',
+        album.title || 'Sua coleção'
+    );
+
+    const line = create(
+        'span',
+        's7-intro-divider'
+    );
+
+    const signature = create(
+        'div',
+        's7-intro-signature'
+    );
+
+    signature.append(
+
+        create(
+            'span',
+            '',
+            'REGISTRADO POR'
+        ),
+
+        create(
+            'strong',
+            '',
+            'Sarah Oliveira'
+        )
+    );
+
+    content.append(
+        eyebrow,
+        welcome,
+        title,
+        collectionTitle,
+        line,
+        signature
+    );
+
+    // Estado de carregamento
+
+    const loading = create(
+        'div',
+        's7-intro-loading'
+    );
+
+    loading.setAttribute(
+        'role',
+        'status'
+    );
+
+    loading.setAttribute(
+        'aria-live',
+        'polite'
+    );
+
+    const loadingLogo = create('img');
+
+    loadingLogo.src = LOGO;
+    loadingLogo.alt = '';
+
+    const loadingText = create(
+        'span',
+        's7-intro-loading-text',
+        'Preparando sua experiência...'
+    );
+
+    loading.append(
+
+        loadingLogo,
+
+        create(
+            'span',
+            's7-intro-spinner'
+        ),
+
+        loadingText
+    );
+
+    // Progresso
+
+    const track = create(
+        'div',
+        's7-intro-track'
+    );
+
+    track.setAttribute(
+        'aria-hidden',
+        'true'
+    );
+
+    const progress = create(
+        'div',
+        's7-intro-progress'
+    );
+
+    track.append(progress);
+
+    // Rodapé
+
+    const footer = create(
+        'div',
+        's7-intro-footer'
+    );
+
+    footer.append(
+
+        create(
+            'span',
+            '',
+            'MEMÓRIAS QUE PERMANECEM'
+        ),
+
+        create(
+            'span',
+            '',
+            'S7 SYSTEMS'
+        )
+    );
+
+    // Botão de saída
+
+    const skip = button(
+        preview
+            ? 'Fechar prévia'
+            : 'Pular apresentação',
+        's7-intro-skip'
+    );
+
+    skip.append(
+        create('span', '', '→')
+    );
+
+    root.append(
+        background,
+        photo,
+        overlay,
+        vignette,
+        grain,
+        frame,
+        brand,
+        collection,
+        content,
+        loading,
+        track,
+        footer,
+        skip
+    );
+
+    return {
+        root,
+        background,
+        photo,
+        content,
+        loading,
+        loadingText,
+        progress,
+        skip
+    };
+}
+
+// ======================================================
 // APRESENTAÇÃO CINEMATOGRÁFICA
-// ==========================================
+// ======================================================
 
 export async function showStudioIntro({
 
     db,
     album,
+    client = null,
     preview = false,
     photoPath,
     phrase,
@@ -188,163 +765,78 @@ export async function showStudioIntro({
 
 }) {
 
-    if (!album || !available(album)) return;
+    // Trata rejeições desde o início.
 
-    if (!active()) return;
+    const galleryReady = Promise.resolve(ready)
+        .catch(error => {
+
+            console.warn(
+                'Carregamento da galeria:',
+                error
+            );
+        });
+
+    if (
+        !db ||
+        !available(album) ||
+        !active()
+    ) {
+        return;
+    }
 
     if (!preview) {
 
-        if (!album.intro_enabled) return;
+        if (!album.intro_enabled) {
+            return;
+        }
 
-        if (viewedAlbums.has(album.id)) return;
-
-        viewedAlbums.add(album.id);
+        if (viewedAlbums.has(album.id)) {
+            return;
+        }
     }
 
     closeStudioIntro();
 
-    const root = create('div', 's7-intro');
-
-    root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-modal', 'true');
-    root.setAttribute(
-        'aria-label',
-        'Apresentação da coleção'
+    const introSeconds = duration(
+        seconds ?? album.intro_duration
     );
 
-    const background = create(
-        'div',
-        's7-intro-background'
-    );
+    const ui = buildIntro({
 
-    const photo = create(
-        'img',
-        's7-intro-photo'
-    );
+        album,
 
-    photo.alt = '';
-    photo.hidden = true;
+        client,
 
-    const overlay = create(
-        'div',
-        's7-intro-overlay'
-    );
+        preview,
 
-    const brand = create(
-        'div',
-        's7-intro-brand'
-    );
-
-    const logo = create('img');
-
-    logo.src = '/logo.png';
-    logo.alt = 'S7 Studio';
-
-    brand.append(
-        logo,
-        create('span', '', 'PRIVATE COLLECTION')
-    );
-
-    const content = create(
-        'div',
-        's7-intro-content'
-    );
-
-    const title = create(
-        'h2',
-        '',
-        String(
+        phrase:
             phrase ??
             album.intro_phrase ??
-            DEFAULT_PHRASE
-        ).trim() || DEFAULT_PHRASE
-    );
+            DEFAULT_PHRASE,
 
-    const loading = create(
-        'div',
-        's7-intro-loading'
-    );
+        seconds: introSeconds
+    });
 
-    loading.setAttribute('role', 'status');
-
-    loading.append(
-        create('span', 's7-intro-spinner'),
-        create(
-            'span',
-            '',
-            preview
-                ? 'Pré-visualização'
-                : 'Carregando sua galeria...'
-        )
-    );
-
-    const track = create(
-        'div',
-        's7-intro-track'
-    );
-
-    track.setAttribute('aria-hidden', 'true');
-
-    track.append(
-        create('div', 's7-intro-progress')
-    );
-
-    content.append(title, loading, track);
-
-    const footer = create(
-        'div',
-        's7-intro-footer'
-    );
-
-    footer.append(
-        document.createTextNode('Audiovisual por '),
-        create('strong', '', 'Sarah Oliveira')
-    );
-
-    const skip = button(
-        preview ? 'Fechar' : 'Pular',
-        's7-intro-skip'
-    );
-
-    root.append(
+    const {
+        root,
         background,
         photo,
-        overlay,
-        brand,
-        content,
-        footer,
+        loadingText,
         skip
-    );
+    } = ui;
 
-    const previousOverflow =
-        document.body.style.overflow;
+    const controller = new AbortController();
+
+    const signal = controller.signal;
 
     const previousFocus =
         document.activeElement;
 
-    const siblings = [
-        ...document.body.children
-    ].filter(el =>
-        !['SCRIPT', 'STYLE'].includes(el.tagName)
-    );
-
-    const previousInert = siblings.map(el => ({
-        el,
-        inert: el.inert
-    }));
-
-    siblings.forEach(el => {
-        el.inert = true;
-    });
-
-    document.body.append(root);
-
-    document.body.style.overflow = 'hidden';
-
-    skip.focus();
+    const previousOverflow =
+        document.body.style.overflow;
 
     let closed = false;
-    let timer;
+    let leaving = false;
     let safetyTimer;
     let resolveFinished;
 
@@ -358,21 +850,19 @@ export async function showStudioIntro({
 
         closed = true;
 
-        clearTimeout(timer);
+        controller.abort();
+
         clearTimeout(safetyTimer);
 
-        root.removeEventListener(
-            'keydown',
-            handleKey
-        );
+        if (root.open) {
+            root.close();
+        }
 
         photo.removeAttribute('src');
 
-        root.remove();
+        background.style.backgroundImage = '';
 
-        previousInert.forEach(({ el, inert }) => {
-            el.inert = inert;
-        });
+        root.remove();
 
         document.body.style.overflow =
             previousOverflow;
@@ -381,67 +871,156 @@ export async function showStudioIntro({
             currentIntro = null;
         }
 
-        if (previousFocus?.isConnected) {
-            previousFocus.focus();
+        if (
+            previousFocus?.isConnected &&
+            typeof previousFocus.focus === 'function'
+        ) {
+
+            previousFocus.focus({
+                preventScroll: true
+            });
         }
 
         resolveFinished();
     }
 
-    function handleKey(event) {
+    async function leave() {
 
-        if (event.key === 'Escape') {
-            finish();
-        }
+        if (closed || leaving) return;
 
-        if (event.key === 'Tab') {
-            event.preventDefault();
-            skip.focus();
-        }
+        leaving = true;
+
+        skip.disabled = true;
+
+        root.classList.add('is-leaving');
+
+        await delay(
+
+            reducedMotion()
+                ? 0
+                : CONFIG.exitDuration,
+
+            signal
+        );
+
+        finish();
     }
 
-    currentIntro = { root, finish };
+    function handleCancel(event) {
+
+        event.preventDefault();
+
+        leave();
+    }
 
     root.addEventListener(
-        'keydown',
-        handleKey
+        'cancel',
+        handleCancel
     );
 
-    skip.addEventListener('click', finish);
+    root.addEventListener(
+        'close',
+        finish
+    );
 
-    // Evita bloquear o cliente indefinidamente.
+    skip.addEventListener(
+        'click',
+        leave
+    );
 
-    safetyTimer = setTimeout(finish, 20000);
+    currentIntro = {
+        root,
+        finish
+    };
+
+    document.body.append(root);
+
+    try {
+
+        root.showModal();
+
+        document.body.style.overflow =
+            'hidden';
+
+        skip.focus({
+            preventScroll: true
+        });
+
+    } catch (error) {
+
+        finish();
+
+        console.warn(
+            'Não foi possível abrir a apresentação:',
+            error
+        );
+
+        return finished;
+    }
+
+    safetyTimer = setTimeout(
+        finish,
+        CONFIG.safetyTimeout
+    );
 
     async function start() {
 
         const path =
-            photoPath ?? album.intro_photo_path;
+            photoPath ??
+            album.intro_photo_path;
+
+        let loaded = false;
+
+        // ==============================================
+        // 1. PREPARAR FOTOGRAFIA
+        // ==============================================
 
         try {
 
-            if (path) {
+            if (path && validPath(path, album)) {
 
-                const url = await signedPhoto(
-                    db,
-                    path,
-                    album
+                const url = await withTimeout(
+
+                    signedPhoto(
+                        db,
+                        path,
+                        album
+                    ),
+
+                    CONFIG.requestTimeout,
+
+                    '',
+
+                    signal
                 );
 
-                if (closed || !active()) {
-                    finish();
+                if (
+                    closed ||
+                    leaving ||
+                    !active()
+                ) {
+
+                    if (!leaving) finish();
+
                     return;
                 }
 
                 if (url) {
 
-                    const loaded = await waitForImage(
+                    loaded = await waitForImage(
                         photo,
-                        url
+                        url,
+                        signal
                     );
 
-                    if (closed || !active()) {
-                        finish();
+                    if (
+                        closed ||
+                        leaving ||
+                        !active()
+                    ) {
+
+                        if (!leaving) finish();
+
                         return;
                     }
 
@@ -451,102 +1030,223 @@ export async function showStudioIntro({
 
                         background.style.backgroundImage =
                             `url(${JSON.stringify(url)})`;
+
+                        root.classList.add(
+                            'has-photo'
+                        );
+
+                        if (
+                            photo.naturalHeight >
+                            photo.naturalWidth
+                        ) {
+
+                            root.classList.add(
+                                'is-portrait'
+                            );
+
+                        } else {
+
+                            root.classList.add(
+                                'is-landscape'
+                            );
+                        }
                     }
                 }
             }
 
         } catch (error) {
 
-            // Mantém a logo quando a fotografia
-            // estiver indisponível.
-
             console.warn(
-                'Abertura sem fotografia:',
+                'Fotografia de abertura indisponível:',
                 error
             );
         }
 
-        if (closed || !active()) {
-            finish();
+        if (
+            closed ||
+            leaving ||
+            !active() ||
+            !available(album)
+        ) {
+
+            if (!leaving) finish();
+
             return;
         }
 
-        const minimumTime = new Promise(resolve => {
+        // ==============================================
+        // 2. FALLBACK SEM FOTOGRAFIA
+        // ==============================================
 
-            timer = setTimeout(
-                resolve,
-                duration(
-                    seconds ?? album.intro_duration
-                ) * 1000
+        if (!loaded) {
+
+            root.classList.add(
+                'is-logo-only'
             );
-        });
+        }
 
-        await Promise.all([
-            minimumTime,
-            Promise.resolve(ready).catch(() => {})
-        ]);
+        // ==============================================
+        // 3. INICIAR ANIMAÇÃO
+        // ==============================================
 
-        if (closed || !active()) {
-            finish();
+        loadingText.textContent =
+            'Sua história começa aqui.';
+
+        await nextFrame();
+        await nextFrame();
+
+        if (
+            closed ||
+            leaving ||
+            !active()
+        ) {
+
+            if (!leaving) finish();
+
             return;
         }
 
-        root.classList.add('is-leaving');
+        root.classList.remove(
+            'is-loading'
+        );
 
-        timer = setTimeout(finish, 450);
+        root.classList.add(
+            'is-playing'
+        );
+
+        if (!preview) {
+            viewedAlbums.add(album.id);
+        }
+
+        // A duração começa somente depois
+        // do carregamento da fotografia.
+
+        await delay(
+            introSeconds * 1000,
+            signal
+        );
+
+        if (
+            closed ||
+            leaving ||
+            !active()
+        ) {
+
+            if (!leaving) finish();
+
+            return;
+        }
+
+        // ==============================================
+        // 4. AGUARDAR GALERIA
+        // ==============================================
+
+        root.classList.add(
+            'is-complete'
+        );
+
+        await withTimeout(
+
+            galleryReady,
+
+            6000,
+
+            null,
+
+            signal
+        );
+
+        if (
+            closed ||
+            leaving ||
+            !active()
+        ) {
+
+            if (!leaving) finish();
+
+            return;
+        }
+
+        // ==============================================
+        // 5. TRANSIÇÃO FINAL
+        // ==============================================
+
+        await leave();
     }
 
-    start().catch(finish);
+    start().catch(error => {
+
+        console.warn(
+            'Erro na apresentação:',
+            error
+        );
+
+        finish();
+    });
 
     return finished;
 }
 
-// ==========================================
-// CARREGAR FOTOGRAFIAS DO ÁLBUM
-// ==========================================
+// Compatibilidade com versões anteriores.
+
+export const playStudioIntro =
+    showStudioIntro;
+
+export const playAlbumIntro =
+    showStudioIntro;
+
+// ======================================================
+// CARREGAR FOTOGRAFIAS
+// ======================================================
 
 async function getAlbumPhotos(db, album) {
 
     const photos = [];
 
-    const pageSize = 500;
+    const pageSize = CONFIG.pageSize;
 
-    for (let offset = 0; ; offset += pageSize) {
+    for (
+        let offset = 0;
+        ;
+        offset += pageSize
+    ) {
 
-        const rows = check(
+        const result = await db
+            .from('studio_photos')
+            .select('id,album_id,path,filename')
+            .eq('album_id', album.id)
+            .order('path')
+            .range(
+                offset,
+                offset + pageSize - 1
+            );
 
-            await db
-                .from('studio_photos')
-                .select('id,album_id,path,filename')
-                .eq('album_id', album.id)
-                .order('path')
-                .range(
-                    offset,
-                    offset + pageSize - 1
-                )
-
-        ) || [];
+        const rows = check(result) || [];
 
         photos.push(
-            ...rows.filter(
-                photo => validPhoto(photo, album)
+
+            ...rows.filter(photo =>
+                validPhoto(photo, album)
             )
         );
 
-        if (rows.length < pageSize) break;
+        if (rows.length < pageSize) {
+            break;
+        }
     }
 
     return photos;
 }
 
-// ==========================================
+// ======================================================
 // EDITOR ADMINISTRATIVO
-// ==========================================
+// ======================================================
 
 export async function openStudioIntroEditor({
 
     db,
     album,
+    client = null,
     status = () => {},
     onSaved = () => {}
 
@@ -562,7 +1262,9 @@ export async function openStudioIntroEditor({
         return;
     }
 
-    if (currentEditor?.open) return;
+    if (currentEditor?.open) {
+        return;
+    }
 
     const dialog = create(
         'dialog',
@@ -571,7 +1273,7 @@ export async function openStudioIntroEditor({
 
     dialog.setAttribute(
         'aria-label',
-        'Personalizar abertura'
+        'Personalizar abertura cinematográfica'
     );
 
     currentEditor = dialog;
@@ -580,6 +1282,14 @@ export async function openStudioIntroEditor({
         album.intro_photo_path || null;
 
     let saving = false;
+    let previewing = false;
+    let loadingPhotos = true;
+
+    let photos = [];
+
+    // ==============================================
+    // CABEÇALHO
+    // ==============================================
 
     const header = create(
         'div',
@@ -589,18 +1299,44 @@ export async function openStudioIntroEditor({
     const heading = create('div');
 
     heading.append(
-        create('h2', '', 'Personalizar abertura'),
-        create('p', '', album.title)
+
+        create(
+            'span',
+            's7-intro-editor-eyebrow',
+            'S7 CINEMATIC EXPERIENCE'
+        ),
+
+        create(
+            'h2',
+            '',
+            'Personalizar abertura'
+        ),
+
+        create(
+            'p',
+            '',
+            album.title || 'Coleção'
+        )
     );
 
-    const close = button('×', 's7-intro-close');
+    const close = button(
+        '×',
+        's7-intro-close'
+    );
 
     close.setAttribute(
         'aria-label',
         'Fechar configurações'
     );
 
-    header.append(heading, close);
+    header.append(
+        heading,
+        close
+    );
+
+    // ==============================================
+    // ATIVAR APRESENTAÇÃO
+    // ==============================================
 
     const toggle = create(
         'label',
@@ -615,14 +1351,31 @@ export async function openStudioIntroEditor({
         album.intro_enabled
     );
 
-    toggle.append(
-        enabled,
+    const toggleText = create('div');
+
+    toggleText.append(
+
         create(
-            'span',
+            'strong',
             '',
-            'Ativar abertura cinematográfica'
+            'Abertura cinematográfica'
+        ),
+
+        create(
+            'small',
+            '',
+            'Apresentar antes de abrir a galeria.'
         )
     );
+
+    toggle.append(
+        enabled,
+        toggleText
+    );
+
+    // ==============================================
+    // FRASE PERSONALIZADA
+    // ==============================================
 
     const phraseField = create(
         'div',
@@ -635,21 +1388,96 @@ export async function openStudioIntroEditor({
         'Frase de apresentação'
     );
 
-    phraseLabel.htmlFor = 'studioIntroPhrase';
+    phraseLabel.htmlFor =
+        'studioIntroPhrase';
 
     const phraseInput = create('input');
 
-    phraseInput.id = 'studioIntroPhrase';
+    phraseInput.id =
+        'studioIntroPhrase';
+
     phraseInput.type = 'text';
+
     phraseInput.maxLength = 120;
 
-    phraseInput.value =
-        album.intro_phrase || DEFAULT_PHRASE;
+    phraseInput.placeholder =
+        DEFAULT_PHRASE;
+
+    phraseInput.value = normalizePhrase(
+        album.intro_phrase
+    );
+
+    const phraseCounter = create(
+        'small',
+        's7-intro-counter'
+    );
+
+    function updateCounter() {
+
+        phraseCounter.textContent =
+            `${phraseInput.value.length}/120`;
+    }
+
+    phraseInput.addEventListener(
+        'input',
+        updateCounter
+    );
+
+    updateCounter();
 
     phraseField.append(
         phraseLabel,
-        phraseInput
+        phraseInput,
+        phraseCounter
     );
+
+    // ==============================================
+    // SUGESTÕES DE FRASES
+    // ==============================================
+
+    const suggestions = create(
+        'div',
+        's7-intro-suggestions'
+    );
+
+    const phrases = [
+
+        'O instante passou. A memória ficou.',
+
+        'Muito além do instante.',
+
+        'Alguns momentos merecem durar para sempre.',
+
+        'O tempo passa. As memórias permanecem.',
+
+        'Cada imagem carrega uma história.',
+
+        'Reviva o que fez esse momento único.'
+
+    ];
+
+    phrases.forEach(text => {
+
+        const option = button(
+            text,
+            's7-intro-suggestion'
+        );
+
+        option.addEventListener('click', () => {
+
+            phraseInput.value = text;
+
+            updateCounter();
+        });
+
+        suggestions.append(option);
+    });
+
+    phraseField.append(suggestions);
+
+    // ==============================================
+    // DURAÇÃO
+    // ==============================================
 
     const durationField = create(
         'div',
@@ -659,7 +1487,7 @@ export async function openStudioIntroEditor({
     const durationLabel = create(
         'label',
         '',
-        'Duração da abertura'
+        'Duração da apresentação'
     );
 
     durationLabel.htmlFor =
@@ -670,10 +1498,22 @@ export async function openStudioIntroEditor({
     durationSelect.id =
         'studioIntroDuration';
 
-    for (let n = 2; n <= 6; n++) {
+    for (
+        let n = CONFIG.minDuration;
+        n <= CONFIG.maxDuration;
+        n++
+    ) {
 
         durationSelect.add(
-            new Option(`${n} segundos`, n)
+
+            new Option(
+
+                n === 5
+                    ? '5 segundos — recomendado'
+                    : `${n} segundos`,
+
+                String(n)
+            )
         );
     }
 
@@ -686,9 +1526,68 @@ export async function openStudioIntroEditor({
         durationSelect
     );
 
+    // ==============================================
+    // FOTOGRAFIA SELECIONADA
+    // ==============================================
+
+    const selectedPreview = create(
+        'div',
+        's7-intro-selected-preview'
+    );
+
+    const selectedImage = create('img');
+
+    selectedImage.src = LOGO;
+
+    selectedImage.alt =
+        'Fotografia selecionada';
+
+    const selectedInfo = create(
+        'div',
+        's7-intro-selected-info'
+    );
+
+    const selectedLabel = create(
+        'span',
+        '',
+        'FOTOGRAFIA DE ABERTURA'
+    );
+
+    const selectedName = create(
+        'strong',
+        '',
+        'Logo S7 Studio'
+    );
+
+    selectedInfo.append(
+        selectedLabel,
+        selectedName
+    );
+
+    selectedPreview.append(
+        selectedImage,
+        selectedInfo
+    );
+
+    // ==============================================
+    // SELEÇÃO DE FOTOGRAFIAS
+    // ==============================================
+
     const photoField = create(
         'div',
         's7-intro-editor-field'
+    );
+
+    const search = create('input');
+
+    search.type = 'search';
+
+    search.placeholder =
+        'Buscar fotografia pelo nome...';
+
+    search.setAttribute(
+        'aria-label',
+        'Buscar fotografia'
     );
 
     const picker = create(
@@ -697,20 +1596,48 @@ export async function openStudioIntroEditor({
     );
 
     photoField.append(
+
         create(
             'label',
             '',
             'Selecione uma fotografia'
         ),
+
+        search,
+
+        selectedPreview,
+
         picker
     );
+
+    // ==============================================
+    // STATUS
+    // ==============================================
 
     const message = create(
         'div',
         's7-intro-editor-status'
     );
 
-    message.setAttribute('role', 'status');
+    message.setAttribute(
+        'role',
+        'status'
+    );
+
+    function setMessage(
+        text,
+        error = false
+    ) {
+
+        message.textContent = text;
+
+        message.dataset.error =
+            String(error);
+    }
+
+    // ==============================================
+    // BOTÕES
+    // ==============================================
 
     const actions = create(
         'div',
@@ -719,14 +1646,21 @@ export async function openStudioIntroEditor({
 
     const cancel = button('Cancelar');
 
-    const preview = button('Pré-visualizar');
+    const previewButton = button(
+        'Pré-visualizar',
+        's7-intro-preview-button'
+    );
 
     const save = button(
         'Salvar apresentação',
         's7-intro-save'
     );
 
-    actions.append(cancel, preview, save);
+    actions.append(
+        cancel,
+        previewButton,
+        save
+    );
 
     dialog.append(
         header,
@@ -740,59 +1674,123 @@ export async function openStudioIntroEditor({
 
     document.body.append(dialog);
 
-    dialog.showModal();
+    try {
 
-    function setMessage(text, error = false) {
+        dialog.showModal();
 
-        message.textContent = text;
+    } catch (error) {
 
-        message.dataset.error = String(error);
+        dialog.remove();
+
+        currentEditor = null;
+
+        status(
+            'Não foi possível abrir o editor.',
+            'error'
+        );
+
+        return;
     }
+
+    // ==============================================
+    // CONTROLE DO EDITOR
+    // ==============================================
 
     function closeEditor() {
 
-        if (!saving && dialog.open) {
+        if (
+            !saving &&
+            !previewing &&
+            dialog.open
+        ) {
             dialog.close();
         }
     }
 
-    close.addEventListener('click', closeEditor);
+    close.addEventListener(
+        'click',
+        closeEditor
+    );
 
-    cancel.addEventListener('click', closeEditor);
+    cancel.addEventListener(
+        'click',
+        closeEditor
+    );
 
-    dialog.addEventListener('cancel', event => {
+    dialog.addEventListener(
+        'cancel',
+        event => {
 
-        if (saving) event.preventDefault();
-    });
-
-    dialog.addEventListener('close', () => {
-
-        dialog.remove();
-
-        if (currentEditor === dialog) {
-            currentEditor = null;
+            if (saving || previewing) {
+                event.preventDefault();
+            }
         }
-    });
+    );
+
+    dialog.addEventListener(
+        'close',
+        () => {
+
+            dialog.remove();
+
+            if (currentEditor === dialog) {
+                currentEditor = null;
+            }
+        }
+    );
 
     function syncSelection() {
 
-        picker.querySelectorAll('button')
-            .forEach(option => {
+        picker.querySelectorAll(
+            '.s7-intro-option'
+        ).forEach(option => {
 
-                const selected =
-                    (option.dataset.path || null) ===
-                    selectedPath;
+            const selected =
+                (
+                    option.dataset.path ||
+                    null
+                ) === selectedPath;
 
-                option.classList.toggle(
-                    'is-selected',
-                    selected
-                );
+            option.classList.toggle(
+                'is-selected',
+                selected
+            );
 
-                option.setAttribute(
-                    'aria-pressed',
-                    String(selected)
-                );
-            });
+            option.setAttribute(
+                'aria-pressed',
+                String(selected)
+            );
+        });
+
+        const selected = [
+            ...picker.querySelectorAll(
+                '.s7-intro-option'
+            )
+        ].find(option =>
+
+            (
+                option.dataset.path ||
+                null
+            ) === selectedPath
+        );
+
+        if (selected) {
+
+            selectedImage.src =
+                selected.querySelector('img')?.src ||
+                LOGO;
+
+            selectedName.textContent =
+                selected.dataset.filename ||
+                'Logo S7 Studio';
+
+        } else {
+
+            selectedImage.src = LOGO;
+
+            selectedName.textContent =
+                'Logo S7 Studio';
+        }
     }
 
     function addPhotoOption(photo, url) {
@@ -805,37 +1803,58 @@ export async function openStudioIntroEditor({
         option.dataset.path =
             photo?.path || '';
 
+        option.dataset.filename =
+            photo?.filename ||
+            'Usar apenas a logo';
+
         const image = create('img');
 
-        image.src = url || '/logo.png';
+        image.src = url || LOGO;
 
-        image.alt =
-            photo?.filename || 'Logo do S7 Studio';
+        image.alt = '';
 
         image.loading = 'lazy';
 
+        image.decoding = 'async';
+
         image.addEventListener(
+
             'error',
+
             () => {
-                image.src = '/logo.png';
+                image.src = LOGO;
             },
+
             { once: true }
+        );
+
+        const checkmark = create(
+            'span',
+            's7-intro-option-check',
+            '✓'
+        );
+
+        const label = create(
+            'span',
+            's7-intro-option-name',
+            photo?.filename ||
+            'Usar apenas a logo'
         );
 
         option.append(
             image,
-            create(
-                'span',
-                '',
-                photo?.filename || 'Usar apenas a logo'
-            )
+            checkmark,
+            label
         );
 
         option.addEventListener('click', () => {
 
-            if (saving) return;
+            if (saving || previewing) {
+                return;
+            }
 
-            selectedPath = photo?.path || null;
+            selectedPath =
+                photo?.path || null;
 
             enabled.checked = true;
 
@@ -845,17 +1864,52 @@ export async function openStudioIntroEditor({
         picker.append(option);
     }
 
+    // ==============================================
+    // PESQUISA DE FOTOGRAFIAS
+    // ==============================================
+
+    function filterPhotos() {
+
+        const term = search.value
+            .trim()
+            .toLowerCase();
+
+        picker.querySelectorAll(
+            '.s7-intro-option'
+        ).forEach(option => {
+
+            const name = (
+                option.dataset.filename ||
+                ''
+            ).toLowerCase();
+
+            option.hidden =
+                !name.includes(term);
+        });
+    }
+
+    search.addEventListener(
+        'input',
+        filterPhotos
+    );
+
+    // ==============================================
+    // CARREGAMENTO DAS FOTOGRAFIAS
+    // ==============================================
+
     save.disabled = true;
 
-    preview.disabled = true;
+    previewButton.disabled = true;
 
-    setMessage('Carregando fotografias...');
+    setMessage(
+        'Carregando fotografias da coleção...'
+    );
 
-    addPhotoOption(null, '/logo.png');
+    addPhotoOption(null, LOGO);
 
     try {
 
-        const photos = await getAlbumPhotos(
+        photos = await getAlbumPhotos(
             db,
             album
         );
@@ -863,20 +1917,28 @@ export async function openStudioIntroEditor({
         if (!dialog.open) return;
 
         if (
+
             selectedPath &&
-            !photos.some(
-                photo => photo.path === selectedPath
+
+            !photos.some(photo =>
+                photo.path === selectedPath
             )
+
         ) {
+
             selectedPath = null;
         }
 
-        const batchSize = 100;
+        const batchSize = CONFIG.batchSize;
 
         for (
+
             let i = 0;
+
             i < photos.length;
+
             i += batchSize
+
         ) {
 
             const batch = photos.slice(
@@ -884,240 +1946,389 @@ export async function openStudioIntroEditor({
                 i + batchSize
             );
 
-            const urls = check(
+            let lifetime = 600;
 
-                await db.storage
-                    .from(BUCKET)
-                    .createSignedUrls(
-                        batch.map(photo => photo.path),
-                        600
+            if (album.expires_at) {
+
+                lifetime = Math.min(
+
+                    lifetime,
+
+                    Math.floor(
+                        (
+                            Date.parse(album.expires_at) -
+                            Date.now()
+                        ) / 1000
                     )
+                );
+            }
 
-            ) || [];
+            if (lifetime <= 0) {
+
+                throw new Error(
+                    'Esta coleção está vencida.'
+                );
+            }
+
+            const result = await db.storage
+
+                .from(BUCKET)
+
+                .createSignedUrls(
+
+                    batch.map(photo =>
+                        photo.path
+                    ),
+
+                    lifetime
+                );
+
+            const urls = check(result) || [];
 
             if (!dialog.open) return;
 
             const urlMap = new Map(
+
                 urls.map(item => [
+
                     item.path,
+
                     item.signedUrl
+
                 ])
             );
 
             batch.forEach(photo => {
 
                 addPhotoOption(
+
                     photo,
+
                     urlMap.get(photo.path)
                 );
             });
+
+            syncSelection();
+
+            filterPhotos();
+
+            setMessage(
+
+                `${Math.min(
+                    i + batchSize,
+                    photos.length
+                )} de ${photos.length} fotografias carregadas.`
+
+            );
         }
+
+        loadingPhotos = false;
 
         syncSelection();
 
         setMessage(
-            `${photos.length} fotografia(s) disponível(is).`
+
+            photos.length
+
+                ? `${photos.length} fotografia(s) disponível(is).`
+
+                : 'Nenhuma fotografia disponível. Você pode usar a logo.'
+
         );
 
         save.disabled = false;
 
-        preview.disabled = false;
+        previewButton.disabled = false;
 
     } catch (error) {
 
+        loadingPhotos = false;
+
         setMessage(
+
             error.message ||
             'Não foi possível carregar as fotografias.',
+
             true
         );
+
+        // Mantém o salvamento bloqueado
+        // se a coleção não foi carregada corretamente.
+
+        save.disabled = true;
+
+        previewButton.disabled = true;
     }
 
-    // ======================================
+    // ==============================================
     // PRÉ-VISUALIZAÇÃO
-    // ======================================
+    // ==============================================
 
-    preview.addEventListener('click', async () => {
+    previewButton.addEventListener(
 
-        if (saving) return;
+        'click',
 
-        // Suspende o diálogo modal para permitir
-        // que a apresentação apareça sobre a página.
+        async () => {
 
-        dialog.hidden = true;
-
-        const wasModal = dialog.matches(':modal');
-
-        // A apresentação usa um diálogo próprio
-        // quando a configuração está aberta.
-
-        const previewDialog = create('dialog');
-
-        previewDialog.style.cssText = `
-            position:fixed;
-            inset:0;
-            width:100%;
-            height:100%;
-            max-width:none;
-            max-height:none;
-            margin:0;
-            padding:0;
-            border:0;
-            background:#05070c;
-        `;
-
-        document.body.append(previewDialog);
-
-        previewDialog.showModal();
-
-        try {
-
-            const task = showStudioIntro({
-
-                db,
-
-                album,
-
-                preview: true,
-
-                photoPath: selectedPath || '',
-
-                phrase: phraseInput.value,
-
-                seconds: durationSelect.value
-
-            });
-
-            const introRoot =
-                document.querySelector('.s7-intro');
-
-            if (introRoot) {
-                previewDialog.append(introRoot);
+            if (
+                saving ||
+                previewing ||
+                loadingPhotos
+            ) {
+                return;
             }
 
-            previewDialog.inert = false;
+            previewing = true;
 
-            await task;
+            previewButton.disabled = true;
 
-        } finally {
+            save.disabled = true;
 
-            previewDialog.close();
-            previewDialog.remove();
+            try {
 
-            if (dialog.isConnected) {
+                // A apresentação possui seu próprio
+                // diálogo modal e aparece sobre o editor.
 
-                dialog.hidden = false;
+                await showStudioIntro({
 
-                if (wasModal && !dialog.open) {
-                    dialog.showModal();
+                    db,
+
+                    album,
+
+                    client,
+
+                    preview: true,
+
+                    photoPath:
+                        selectedPath || '',
+
+                    phrase:
+                        phraseInput.value,
+
+                    seconds:
+                        durationSelect.value,
+
+                    active:
+                        () => dialog.open
+
+                });
+
+            } catch (error) {
+
+                setMessage(
+
+                    error.message ||
+                    'Não foi possível reproduzir a apresentação.',
+
+                    true
+                );
+
+            } finally {
+
+                previewing = false;
+
+                if (dialog.open) {
+
+                    previewButton.disabled = false;
+
+                    save.disabled = false;
+
+                    previewButton.focus({
+                        preventScroll: true
+                    });
                 }
             }
         }
-    });
+    );
 
-    // ======================================
+    // ==============================================
     // SALVAR CONFIGURAÇÕES
-    // ======================================
+    // ==============================================
 
-    save.addEventListener('click', async () => {
+    save.addEventListener(
 
-        if (saving) return;
+        'click',
 
-        saving = true;
+        async () => {
 
-        const controls = [
-            ...dialog.querySelectorAll(
-                'button, input, select'
-            )
-        ];
+            if (
+                saving ||
+                previewing ||
+                loadingPhotos
+            ) {
+                return;
+            }
 
-        const states = controls.map(el => ({
-            el,
-            disabled: el.disabled
-        }));
+            if (!available(album)) {
 
-        controls.forEach(el => {
-            el.disabled = true;
-        });
+                setMessage(
+                    'Esta coleção está indisponível.',
+                    true
+                );
 
-        save.textContent = 'Salvando...';
+                return;
+            }
 
-        setMessage('');
+            if (
 
-        try {
+                selectedPath &&
 
-            const data = check(
+                !photos.some(photo =>
+                    photo.path === selectedPath
+                )
 
-                await db.rpc('studio_save_intro', {
+            ) {
 
-                    p_album_id: album.id,
+                setMessage(
+                    'Selecione uma fotografia válida.',
+                    true
+                );
 
-                    p_photo_path: selectedPath,
+                return;
+            }
 
-                    p_phrase: phraseInput.value.trim()
-                        || DEFAULT_PHRASE,
+            saving = true;
 
-                    p_enabled: enabled.checked,
+            const controls = [
 
-                    p_duration: duration(
-                        durationSelect.value
-                    )
+                ...dialog.querySelectorAll(
+                    'button, input, select'
+                )
+
+            ];
+
+            const states = controls.map(
+                element => ({
+
+                    element,
+
+                    disabled: element.disabled
 
                 })
-
             );
 
-            if (!data?.success) {
+            controls.forEach(element => {
+                element.disabled = true;
+            });
 
-                throw new Error(
-                    'Não foi possível salvar a apresentação.'
+            save.textContent =
+                'Salvando apresentação...';
+
+            setMessage('');
+
+            let saved = false;
+
+            try {
+
+                const result = await db.rpc(
+
+                    'studio_save_intro',
+
+                    {
+
+                        p_album_id:
+                            album.id,
+
+                        p_photo_path:
+                            selectedPath,
+
+                        p_phrase:
+                            normalizePhrase(
+                                phraseInput.value
+                            ),
+
+                        p_enabled:
+                            enabled.checked,
+
+                        p_duration:
+                            duration(
+                                durationSelect.value
+                            )
+                    }
+                );
+
+                const data = check(result);
+
+                if (!data?.success) {
+
+                    throw new Error(
+
+                        'Não foi possível salvar a apresentação.'
+
+                    );
+                }
+
+                Object.assign(album, {
+
+                    intro_photo_path:
+                        data.intro_photo_path,
+
+                    intro_phrase:
+                        data.intro_phrase,
+
+                    intro_enabled:
+                        data.intro_enabled,
+
+                    intro_duration:
+                        data.intro_duration
+
+                });
+
+                saved = true;
+
+                status(
+
+                    'Abertura cinematográfica salva com sucesso.',
+
+                    'success'
+                );
+
+            } catch (error) {
+
+                setMessage(
+
+                    error.message ||
+                    'Erro ao salvar apresentação.',
+
+                    true
+                );
+
+            } finally {
+
+                saving = false;
+
+                save.textContent =
+                    'Salvar apresentação';
+
+                states.forEach(
+                    ({ element, disabled }) => {
+
+                        element.disabled =
+                            disabled;
+                    }
                 );
             }
 
-            Object.assign(album, {
+            if (saved) {
 
-                intro_photo_path:
-                    data.intro_photo_path,
+                if (dialog.open) {
+                    dialog.close();
+                }
 
-                intro_phrase:
-                    data.intro_phrase,
+                try {
 
-                intro_enabled:
-                    data.intro_enabled,
+                    await onSaved(album);
 
-                intro_duration:
-                    data.intro_duration
+                } catch (error) {
 
-            });
+                    console.warn(
 
-            saving = false;
+                        'Apresentação salva, mas a interface não foi atualizada:',
 
-            dialog.close();
-
-            status(
-                'Apresentação salva com sucesso.',
-                'success'
-            );
-
-            await onSaved(album);
-
-        } catch (error) {
-
-            setMessage(
-                error.message ||
-                'Erro ao salvar apresentação.',
-                true
-            );
-
-        } finally {
-
-            saving = false;
-
-            save.textContent =
-                'Salvar apresentação';
-
-            states.forEach(({ el, disabled }) => {
-                el.disabled = disabled;
-            });
+                        error
+                    );
+                }
+            }
         }
-    });
+    );
 }
