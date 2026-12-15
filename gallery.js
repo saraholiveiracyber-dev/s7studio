@@ -3,9 +3,11 @@ import JSZip from 'jszip';
 import './gallery.css';
 
 // ==========================================
-// S7 STUDIO — PRIVATE COLLECTION 3.0
+// S7 STUDIO — PRIVATE MEDIA GALLERY 4.0
 // Desenvolvido por S7 Systems
 // ==========================================
+
+const isVideo = photo => /\.(mp4|mov|webm)$/i.test(photo.filename || '');
 
 const BUCKET = 'studio-private';
 
@@ -17,6 +19,7 @@ const MAX_ZIP_SIZE = 200 * 1024 * 1024;
 
 const ICONS = {
 
+    play: `<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>`,
     folder: `
         <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6
         a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5
@@ -169,11 +172,11 @@ function createButton({
 
 function safeFilename(name) {
 
-    return String(name || 'fotografia')
+    return String(name || 'mídia')
         .replace(/[\\/:*?"<>|\x00-\x1f]/g, '_')
-        .replace(/^\.+$/, 'fotografia')
+        .replace(/^\.+$/, 'mídia')
         .replace(/[. ]+$/, '')
-        .slice(0, 180) || 'fotografia';
+        .slice(0, 180) || 'mídia';
 }
 
 function saveFile(blob, filename) {
@@ -314,7 +317,7 @@ export async function renderStudioGallery({
                 '',
                 admin
                     ? 'Crie uma coleção para começar.'
-                    : 'Suas fotografias estarão disponíveis em breve.'
+                    : 'Suas arquivos estarão disponíveis em breve.'
             )
 
         );
@@ -333,7 +336,7 @@ export async function renderStudioGallery({
         if (!active()) return;
 
         // Paginação para não limitar a galeria
-        // às primeiras 1.000 fotografias.
+        // às primeiras 1.000 arquivos.
 
         const photos = [];
 
@@ -421,9 +424,7 @@ export async function renderStudioGallery({
 
             'span',
             '',
-            photos.length === 1
-                ? '1 fotografia'
-                : `${photos.length} fotografias`
+            `${photos.filter(p => !isVideo(p)).length} fotos · ${photos.filter(isVideo).length} vídeos`
 
         );
 
@@ -496,7 +497,7 @@ export async function renderStudioGallery({
         const progressLabel = element(
             'span',
             '',
-            'Preparando fotografias'
+            'Preparando arquivos'
         );
 
         const progressPercent = element(
@@ -588,7 +589,7 @@ export async function renderStudioGallery({
 
                 updateProgress(
                     0,
-                    'Preparando suas fotografias'
+                    'Preparando suas arquivos'
                 );
 
                 for (
@@ -616,7 +617,7 @@ export async function renderStudioGallery({
 
                         throw new Error(
 
-                            'O lote ultrapassa 200 MB. Selecione menos fotografias por vez.'
+                            'O lote ultrapassa 200 MB. Selecione menos arquivos por vez.'
 
                         );
 
@@ -641,7 +642,7 @@ export async function renderStudioGallery({
                         (position + 1) /
                         indices.length * 85,
 
-                        `Preparando ${position + 1} de ${indices.length} fotografias`
+                        `Preparando ${position + 1} de ${indices.length} arquivos`
 
                     );
 
@@ -756,7 +757,7 @@ export async function renderStudioGallery({
 
         const selectAllButton = createButton({
 
-            label: 'Selecionar todas',
+            label: 'Selecionar todos',
 
             iconName: 'checkAll',
 
@@ -800,7 +801,7 @@ export async function renderStudioGallery({
 
         const downloadSelectedButton = createButton({
 
-            label: 'Baixar selecionadas',
+            label: 'Baixar selecionados',
 
             iconName: 'download',
 
@@ -848,9 +849,9 @@ export async function renderStudioGallery({
 
             count.textContent = selected.size
 
-                ? `${selected.size} de ${photos.length} selecionadas`
+                ? `${selected.size} de ${photos.length} selecionados`
 
-                : `${photos.length} fotografias`;
+                : `${photos.length} arquivos`;
 
             downloadSelectedButton.disabled =
 
@@ -924,7 +925,7 @@ export async function renderStudioGallery({
 
         preview.setAttribute(
             'aria-label',
-            'Visualizador de fotografias'
+            'Visualizador de arquivos'
         );
 
         const previewHeader = element(
@@ -984,6 +985,21 @@ export async function renderStudioGallery({
             's7-preview-image'
         );
 
+        const previewVideo = element('video', 's7-preview-video');
+        previewVideo.controls = true;
+        previewVideo.playsInline = true;
+        previewVideo.preload = 'metadata';
+        previewVideo.hidden = true;
+
+        function resetVideo() {
+            previewVideo.pause();
+            previewVideo.onloadedmetadata = null;
+            previewVideo.onerror = null;
+            previewVideo.removeAttribute('src');
+            previewVideo.load();
+            previewVideo.hidden = true;
+        }
+
         const previewStage = element(
             'div',
             's7-stage'
@@ -1001,7 +1017,7 @@ export async function renderStudioGallery({
             element(
                 'span',
                 '',
-                'Carregando fotografia'
+                'Carregando mídia'
             )
 
         );
@@ -1033,12 +1049,13 @@ export async function renderStudioGallery({
 
             previewFilename.textContent =
 
-                photo.filename || 'Fotografia';
+                photo.filename || 'Mídia';
 
             previewCounter.textContent =
 
                 `${currentIndex + 1} de ${photos.length}`;
 
+            resetVideo();
             previewImage.removeAttribute('src');
 
             previewImage.hidden = true;
@@ -1046,7 +1063,7 @@ export async function renderStudioGallery({
             previewLoader.hidden = false;
 
             previewLoader.querySelector('span')
-                .textContent = 'Carregando fotografia';
+                .textContent = 'Carregando mídia';
 
             if (!preview.open) {
 
@@ -1064,7 +1081,7 @@ export async function renderStudioGallery({
 
                         photo.path,
 
-                        300
+                        3600
 
                     )
 
@@ -1078,6 +1095,18 @@ export async function renderStudioGallery({
 
                 ) return;
 
+                if (isVideo(photo)) {
+                    previewVideo.hidden = false;
+                    previewLoader.hidden = true;
+                    previewVideo.onerror = () => {
+                        if (version !== previewVersion || !preview.open) return;
+                        previewVideo.hidden = true;
+                        previewLoader.hidden = false;
+                        previewLoader.querySelector('span').textContent = 'Vídeo incompatível ou indisponível. Utilize o download.';
+                    };
+                    previewVideo.src = signed.signedUrl;
+                    return;
+                }
                 previewImage.onload = () => {
 
                     if (
@@ -1099,7 +1128,7 @@ export async function renderStudioGallery({
                     ) return;
 
                     previewLoader.querySelector('span')
-                        .textContent = 'Fotografia indisponível';
+                        .textContent = 'Mídia indisponível';
 
                 };
 
@@ -1114,7 +1143,7 @@ export async function renderStudioGallery({
                 }
 
                 previewLoader.querySelector('span')
-                    .textContent = 'Fotografia indisponível';
+                    .textContent = 'Mídia indisponível';
 
                 report(error);
 
@@ -1154,7 +1183,7 @@ export async function renderStudioGallery({
 
         const previewDownload = createButton({
 
-            label: 'Baixar fotografia',
+            label: 'Baixar mídia',
 
             iconName: 'download',
 
@@ -1174,7 +1203,7 @@ export async function renderStudioGallery({
 
         const previewSelect = createButton({
 
-            label: 'Selecionar fotografia',
+            label: 'Selecionar mídia',
 
             iconName: 'check',
 
@@ -1243,7 +1272,7 @@ export async function renderStudioGallery({
 
         const previousButton = createButton({
 
-            label: 'Fotografia anterior',
+            label: 'Mídia anterior',
 
             iconName: 'left',
 
@@ -1257,7 +1286,7 @@ export async function renderStudioGallery({
 
         const nextButton = createButton({
 
-            label: 'Próxima fotografia',
+            label: 'Próxima mídia',
 
             iconName: 'right',
 
@@ -1298,7 +1327,7 @@ export async function renderStudioGallery({
             previewLoader,
 
             previewImage,
-
+            previewVideo,
             nextButton
 
         );
@@ -1309,7 +1338,7 @@ export async function renderStudioGallery({
 
             's7-preview-footer',
 
-            'S7 STUDIO — PRIVATE COLLECTION'
+            'S7 STUDIO — PRIVATE MEDIA GALLERY'
 
         );
 
@@ -1330,6 +1359,7 @@ export async function renderStudioGallery({
         // ==================================
 
         preview.addEventListener('keydown', event => {
+            if (event.target === previewVideo) return;
 
             if (event.key === 'ArrowLeft') {
 
@@ -1357,6 +1387,7 @@ export async function renderStudioGallery({
 
             previewImage.onerror = null;
 
+            resetVideo();
             previewImage.removeAttribute('src');
 
         });
@@ -1375,6 +1406,7 @@ export async function renderStudioGallery({
 
             event => {
 
+                if (!previewVideo.hidden) return;
                 touchStartX =
                     event.changedTouches[0].clientX;
 
@@ -1393,6 +1425,7 @@ export async function renderStudioGallery({
 
             event => {
 
+                if (!previewVideo.hidden) return;
                 const distanceX =
 
                     event.changedTouches[0].clientX -
@@ -1449,7 +1482,7 @@ export async function renderStudioGallery({
                 element(
                     'p',
                     '',
-                    'Nenhuma fotografia disponível.'
+                    'Nenhuma mídia disponível.'
                 )
 
             );
@@ -1509,7 +1542,7 @@ export async function renderStudioGallery({
             image.decoding = 'async';
 
             image.alt = photo.filename ||
-                'Fotografia S7 Studio';
+                'Mídia S7 Studio';
 
             const placeholder = element(
 
@@ -1531,7 +1564,7 @@ export async function renderStudioGallery({
 
             );
 
-            // Seleção circular sobre a fotografia.
+            // Seleção circular sobre a mídia.
 
             const selectLabel = element(
 
@@ -1593,7 +1626,7 @@ export async function renderStudioGallery({
 
             const expandButton = createButton({
 
-                label: 'Ampliar fotografia',
+                label: 'Ampliar mídia',
 
                 iconName: 'expand',
 
@@ -1641,7 +1674,7 @@ export async function renderStudioGallery({
 
                     '',
 
-                    photo.filename || 'Fotografia'
+                    photo.filename || 'Mídia'
 
                 ),
 
@@ -1651,7 +1684,7 @@ export async function renderStudioGallery({
 
                     '',
 
-                    'Qualidade original'
+                    isVideo(photo) ? 'Vídeo · Qualidade original' : 'Foto · Qualidade original'
 
                 )
 
@@ -1661,7 +1694,7 @@ export async function renderStudioGallery({
 
             const downloadButton = createButton({
 
-                label: 'Baixar fotografia',
+                label: 'Baixar mídia',
 
                 iconName: 'download',
 
@@ -1705,7 +1738,11 @@ export async function renderStudioGallery({
 
             });
 
-            thumbnails.push({
+            if (isVideo(photo)) {
+                card.classList.add('s7-video-card');
+                image.remove();
+                placeholder.replaceChildren(icon('play', 44), element('span', 's7-video-label', 'VÍDEO'));
+            } else thumbnails.push({
 
                 photo,
 
@@ -1719,6 +1756,18 @@ export async function renderStudioGallery({
 
         }
 
+        const filters = element('div', 's7-media-filters');
+        filters.setAttribute('role', 'group');
+        filters.setAttribute('aria-label', 'Filtrar mídias');
+        for (const [value, label] of [['all','Todos'],['photo','Fotografias'],['video','Vídeos']]) {
+            const filter = createButton({label, className:'s7-ghost', action:()=>{
+                for(const b of filters.children) b.setAttribute('aria-pressed',String(b===filter));
+                photoCards.forEach(({card},i)=>{card.hidden = value !== 'all' && (value==='video') !== isVideo(photos[i]);});
+            }});
+            filter.setAttribute('aria-pressed',String(value==='all'));
+            filters.append(filter);
+        }
+        section.insertBefore(filters, grid);
         syncSelection();
 
         // ==================================

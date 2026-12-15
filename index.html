@@ -12,23 +12,522 @@
     <meta name="theme-color" content="#050812">
 
     <meta name="description"
-        content="S7 Studio — Sua coleção privada de fotografias.">
+        content="S7 Studio — Galeria privada de fotografias e produções audiovisuais por Sarah Oliveira.">
 
-    <title>S7 Studio | Private Collection</title>
+    <title>S7 Studio | Private Media Gallery</title>
 
     <link rel="icon" type="image/webp" href="/logo.webp">
 
     <link rel="stylesheet" href="/style.css">
 
+    <style>
+
+        /* ==========================================
+           S7 STUDIO — INTERFACE COMPACTA
+        ========================================== */
+
+        [hidden] {
+            display: none !important;
+        }
+
+        /* ==========================================
+           APRESENTAÇÃO DA GALERIA
+        ========================================== */
+
+        #gallery .s7-compact-hero {
+
+            position: relative;
+
+            display: block;
+
+            width: 100%;
+            min-height: 0;
+            height: auto;
+
+            padding: 24px 28px;
+            margin: 0 0 16px;
+
+            box-sizing: border-box;
+
+            border: 1px solid rgba(100, 160, 255, .13);
+            border-radius: 14px;
+
+            background: linear-gradient(
+                115deg,
+                #0b1220,
+                #0d192b
+            );
+
+            box-shadow: none;
+
+            overflow: hidden;
+
+        }
+
+        #gallery .s7-compact-hero::before,
+        #gallery .s7-compact-hero::after {
+
+            display: none;
+
+            content: none;
+
+        }
+
+        #gallery .compact-brand {
+
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+
+            gap: 9px;
+
+            margin-bottom: 12px;
+
+            color: #8bb8eb;
+
+            font-size: 10px;
+            font-weight: 600;
+
+            line-height: 1.6;
+
+            letter-spacing: 1.6px;
+
+        }
+
+        #gallery .compact-brand-dot {
+
+            width: 6px;
+            height: 6px;
+
+            flex-shrink: 0;
+
+            border-radius: 50%;
+
+            background: #0788ff;
+
+            box-shadow: 0 0 9px rgba(7, 136, 255, .6);
+
+        }
+
+        #gallery .compact-headline {
+
+            margin: 0 0 10px;
+
+            color: #f1f5f9;
+
+            font-size: clamp(19px, 2.4vw, 28px);
+
+            font-weight: 600;
+
+            line-height: 1.4;
+
+            letter-spacing: -.65px;
+
+        }
+
+        #gallery .compact-author {
+
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+
+            gap: 6px;
+
+            margin: 0;
+
+            color: #8493a8;
+
+            font-size: 12px;
+
+            line-height: 1.6;
+
+        }
+
+        #gallery .compact-author strong {
+
+            color: #dce7f6;
+
+            font-size: 14px;
+
+            font-weight: 500;
+
+            letter-spacing: .2px;
+
+        }
+
+        /* ==========================================
+           RECURSOS DA GALERIA
+        ========================================== */
+
+        #gallery .compact-features {
+
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+
+            gap: 12px 24px;
+
+            margin-top: 18px;
+            padding-top: 16px;
+
+            border-top: 1px solid rgba(148, 163, 184, .12);
+
+        }
+
+        #gallery .compact-feature {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 0;
+
+            color: #a5b3c6;
+
+            font-size: 11px;
+
+            font-weight: 500;
+
+            line-height: 1.5;
+
+            background: transparent;
+
+            border: none;
+
+        }
+
+        #gallery .compact-feature svg {
+
+            width: 15px;
+            height: 15px;
+
+            flex-shrink: 0;
+
+            color: #80b5ee;
+
+            stroke-linecap: round;
+            stroke-linejoin: round;
+
+        }
+
+        /* ==========================================
+           AVISO DE DISPONIBILIDADE
+        ========================================== */
+
+        #gallery .collection-expiration {
+
+            display: flex;
+            align-items: flex-start;
+
+            gap: 12px;
+
+            margin: 0 0 24px;
+            padding: 14px 18px;
+
+            border: 1px solid rgba(245, 158, 11, .20);
+            border-left: 2px solid #eab75c;
+
+            border-radius: 10px;
+
+            background: rgba(245, 158, 11, .035);
+
+        }
+
+        #gallery .expiration-icon {
+
+            display: grid;
+            place-items: center;
+
+            width: 30px;
+            height: 30px;
+
+            flex-shrink: 0;
+
+            border-radius: 8px;
+
+            background: rgba(245, 158, 11, .08);
+
+            color: #eab75c;
+
+        }
+
+        #gallery .expiration-icon svg {
+
+            width: 17px;
+            height: 17px;
+
+        }
+
+        #gallery .expiration-content {
+
+            flex: 1;
+
+            min-width: 0;
+
+        }
+
+        #gallery .expiration-content h3 {
+
+            margin: 0 0 5px;
+
+            color: #eab75c;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+        }
+
+        #gallery .expiration-content p {
+
+            margin: 0;
+
+            color: #aeb8c9;
+
+            font-size: 12px;
+
+            line-height: 1.7;
+
+        }
+
+        #gallery .expiration-content strong {
+
+            color: #e8c78d;
+
+            font-weight: 600;
+
+        }
+
+        /* Ocultar aviso na área administrativa */
+
+        #admin:not([hidden]) ~ #gallery .collection-expiration {
+
+            display: none;
+
+        }
+
+        /* ==========================================
+           TÍTULO DA BIBLIOTECA
+        ========================================== */
+
+        #gallery .compact-library-toolbar {
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            flex-wrap: wrap;
+
+            gap: 12px;
+
+            margin: 0 0 18px;
+
+        }
+
+        #gallery .compact-library-label {
+
+            display: block;
+
+            margin-bottom: 5px;
+
+            color: #7186a2;
+
+            font-size: 9px;
+
+            font-weight: 600;
+
+            letter-spacing: 1.8px;
+
+        }
+
+        #gallery .compact-library-toolbar #galleryTitle {
+
+            margin: 0;
+
+            color: #f1f5f9;
+
+            font-size: 21px;
+
+            font-weight: 600;
+
+            line-height: 1.4;
+
+            letter-spacing: -.5px;
+
+        }
+
+        #gallery .compact-view {
+
+            display: inline-flex;
+            align-items: center;
+
+            gap: 7px;
+
+            padding: 8px 12px;
+
+            border: 1px solid rgba(148, 163, 184, .13);
+            border-radius: 8px;
+
+            background: #0b1220;
+
+            color: #8b9bb1;
+
+            font-size: 11px;
+
+        }
+
+        #gallery .compact-view svg {
+
+            width: 14px;
+            height: 14px;
+
+            color: #80b5ee;
+
+        }
+
+        /* ==========================================
+           ASSINATURA PROFISSIONAL
+        ========================================== */
+
+        .studio-footer .footer-author {
+
+            display: block;
+
+            margin-top: 5px;
+
+            color: #a5b3c6;
+
+            font-size: 11px;
+
+        }
+
+        /* ==========================================
+           RESPONSIVIDADE
+        ========================================== */
+
+        @media (max-width: 600px) {
+
+            #gallery .s7-compact-hero {
+
+                padding: 18px 16px;
+
+                border-radius: 12px;
+
+                margin-bottom: 12px;
+
+            }
+
+            #gallery .compact-brand {
+
+                font-size: 9px;
+
+                letter-spacing: 1px;
+
+                margin-bottom: 10px;
+
+            }
+
+            #gallery .compact-headline {
+
+                font-size: 20px;
+
+                line-height: 1.4;
+
+                letter-spacing: -.4px;
+
+            }
+
+            #gallery .compact-author {
+
+                font-size: 11px;
+
+            }
+
+            #gallery .compact-author strong {
+
+                font-size: 13px;
+
+            }
+
+            #gallery .compact-features {
+
+                display: grid;
+
+                grid-template-columns:
+                    repeat(2, minmax(0, 1fr));
+
+                gap: 12px 8px;
+
+                margin-top: 14px;
+                padding-top: 14px;
+
+            }
+
+            #gallery .compact-feature {
+
+                font-size: 10px;
+
+                gap: 6px;
+
+            }
+
+            #gallery .compact-feature svg {
+
+                width: 14px;
+                height: 14px;
+
+            }
+
+            #gallery .collection-expiration {
+
+                padding: 12px;
+
+                gap: 10px;
+
+                margin-bottom: 20px;
+
+            }
+
+            #gallery .expiration-content p {
+
+                font-size: 11px;
+
+            }
+
+            #gallery .compact-library-toolbar #galleryTitle {
+
+                font-size: 18px;
+
+            }
+
+        }
+
+        @media (max-width: 340px) {
+
+            #gallery .compact-features {
+
+                grid-template-columns: 1fr;
+
+            }
+
+        }
+
+    </style>
+
 </head>
 
 <body>
 
-    <!-- BIBLIOTECA DE ÍCONES -->
+    <!-- ======================================
+         BIBLIOTECA DE ÍCONES
+    ======================================= -->
 
-    <svg xmlns="http://www.w3.org/2000/svg"
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
         style="display:none"
-        aria-hidden="true">
+        aria-hidden="true"
+    >
 
         <symbol id="icon-user" viewBox="0 0 24 24">
             <circle cx="12" cy="8" r="4"/>
@@ -55,6 +554,38 @@
             <path d="m21 15-5-5L5 21"/>
         </symbol>
 
+        <symbol id="icon-video" viewBox="0 0 24 24">
+            <rect x="3" y="5" width="13" height="14" rx="3"/>
+            <path d="m16 10 5-3v10l-5-3"/>
+        </symbol>
+
+        <symbol id="icon-play" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m10 8 6 4-6 4z"/>
+        </symbol>
+
+        <symbol id="icon-media" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <path d="m10 8 6 4-6 4z"/>
+        </symbol>
+
+        <symbol id="icon-download" viewBox="0 0 24 24">
+            <path d="M12 3v12"/>
+            <path d="m7 10 5 5 5-5"/>
+            <path d="M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>
+        </symbol>
+
+        <symbol id="icon-grid" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </symbol>
+
+        <symbol id="icon-close" viewBox="0 0 24 24">
+            <path d="m6 6 12 12M18 6 6 18"/>
+        </symbol>
+
         <symbol id="icon-logout" viewBox="0 0 24 24">
             <path d="M10 17l5-5-5-5M15 12H3"/>
             <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
@@ -65,17 +596,30 @@
             <path d="m9 12 2 2 4-4"/>
         </symbol>
 
+        <symbol id="icon-clock" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        </symbol>
+
     </svg>
 
-    <!-- FUNDO AMBIENTE -->
+    <!-- ======================================
+         FUNDO AMBIENTE
+    ======================================= -->
 
-    <div class="ambient-light ambient-light-one"
-        aria-hidden="true"></div>
+    <div
+        class="ambient-light ambient-light-one"
+        aria-hidden="true">
+    </div>
 
-    <div class="ambient-light ambient-light-two"
-        aria-hidden="true"></div>
+    <div
+        class="ambient-light ambient-light-two"
+        aria-hidden="true">
+    </div>
 
-    <!-- CABEÇALHO -->
+    <!-- ======================================
+         CABEÇALHO
+    ======================================= -->
 
     <header class="studio-header">
 
@@ -91,7 +635,7 @@
 
                 <strong>S7 STUDIO</strong>
 
-                <small>PRIVATE COLLECTION</small>
+                <small>PRIVATE MEDIA GALLERY</small>
 
             </div>
 
@@ -101,15 +645,16 @@
 
             <span class="secure-access">
 
-                <svg fill="none"
+                <svg
+                    fill="none"
                     stroke="currentColor"
-                    stroke-width="1.6">
-
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                >
                     <use href="#icon-shield"/>
-
                 </svg>
 
-                Galeria privada
+                Acesso privado
 
             </span>
 
@@ -120,12 +665,13 @@
                 hidden
             >
 
-                <svg fill="none"
+                <svg
+                    fill="none"
                     stroke="currentColor"
-                    stroke-width="1.6">
-
+                    stroke-width="1.6"
+                    aria-hidden="true"
+                >
                     <use href="#icon-logout"/>
-
                 </svg>
 
                 Sair
@@ -136,9 +682,13 @@
 
     </header>
 
-    <!-- CONTEÚDO -->
+    <!-- ======================================
+         CONTEÚDO PRINCIPAL
+    ======================================= -->
 
     <main class="studio-main">
+
+        <!-- NOTIFICAÇÕES -->
 
         <p
             id="status"
@@ -148,48 +698,63 @@
             aria-atomic="true"
         ></p>
 
-        <!-- LOGIN -->
+        <!-- ==================================
+             AUTENTICAÇÃO
+        =================================== -->
 
         <section id="login" class="panel login-panel">
 
             <div class="login-brand">
 
-                <img src="/logo.webp" alt="S7 Studio">
+                <img
+                    src="/logo.webp"
+                    alt="S7 Studio"
+                >
 
             </div>
 
             <span class="eyebrow">
-                PRIVATE COLLECTION
+
+                PRIVATE MEDIA GALLERY
+
             </span>
 
             <h1>
+
                 Suas histórias.<br>
+
                 <span>Suas memórias.</span>
+
             </h1>
 
             <p class="login-description">
 
-                Uma experiência exclusiva para reviver
-                os seus melhores momentos.
+                Acesse suas fotografias e produções
+                audiovisuais em uma galeria exclusiva.
 
             </p>
 
             <form id="loginForm">
 
+                <!-- USUÁRIO -->
+
                 <div class="field">
 
                     <label for="loginUsername">
+
                         Usuário
+
                     </label>
 
                     <div class="input-wrapper">
 
-                        <svg fill="none"
+                        <svg
+                            fill="none"
                             stroke="currentColor"
-                            stroke-width="1.6">
-
+                            stroke-width="1.6"
+                            aria-hidden="true"
+                        >
                             <use href="#icon-user"/>
-
                         </svg>
 
                         <input
@@ -207,20 +772,25 @@
 
                 </div>
 
+                <!-- SENHA -->
+
                 <div class="field">
 
                     <label for="loginPassword">
+
                         Senha
+
                     </label>
 
                     <div class="input-wrapper">
 
-                        <svg fill="none"
+                        <svg
+                            fill="none"
                             stroke="currentColor"
-                            stroke-width="1.6">
-
+                            stroke-width="1.6"
+                            aria-hidden="true"
+                        >
                             <use href="#icon-lock"/>
-
                         </svg>
 
                         <input
@@ -255,7 +825,9 @@
 
         </section>
 
-        <!-- ADMINISTRAÇÃO -->
+        <!-- ==================================
+             PAINEL ADMINISTRATIVO
+        =================================== -->
 
         <section id="admin" hidden>
 
@@ -264,13 +836,18 @@
                 <div>
 
                     <span class="eyebrow">
+
                         STUDIO MANAGEMENT
+
                     </span>
 
                     <h1>Visão geral</h1>
 
                     <p>
-                        Gerencie seus clientes e entregas fotográficas.
+
+                        Gerencie seus clientes, coleções
+                        e entregas audiovisuais.
+
                     </p>
 
                 </div>
@@ -287,21 +864,26 @@
 
             <div class="columns admin-grid">
 
-                <!-- NOVO CLIENTE -->
+                <!-- ==========================
+                     CADASTRAR CLIENTE
+                =========================== -->
 
-                <form id="clientForm"
-                    class="panel admin-card">
+                <form
+                    id="clientForm"
+                    class="panel admin-card"
+                >
 
                     <div class="card-heading">
 
                         <div class="card-icon">
 
-                            <svg fill="none"
+                            <svg
+                                fill="none"
                                 stroke="currentColor"
-                                stroke-width="1.6">
-
+                                stroke-width="1.6"
+                                aria-hidden="true"
+                            >
                                 <use href="#icon-user"/>
-
                             </svg>
 
                         </div>
@@ -310,7 +892,7 @@
 
                             <h2>Novo cliente</h2>
 
-                            <p>Gerencie acessos exclusivos.</p>
+                            <p>Crie acessos exclusivos.</p>
 
                         </div>
 
@@ -321,7 +903,9 @@
                     <div class="field">
 
                         <label for="clientName">
+
                             Nome completo
+
                         </label>
 
                         <input
@@ -339,7 +923,9 @@
                     <div class="field">
 
                         <label for="clientUsername">
-                            Usuário
+
+                            Nome de usuário
+
                         </label>
 
                         <input
@@ -350,6 +936,7 @@
                             pattern="[a-zA-Z0-9._\-]{3,40}"
                             minlength="3"
                             maxlength="40"
+                            title="Utilize letras, números, pontos, traços ou sublinhados."
                             autocomplete="off"
                             autocapitalize="none"
                             spellcheck="false"
@@ -361,7 +948,9 @@
                     <div class="field">
 
                         <label for="clientPassword">
+
                             Senha de acesso
+
                         </label>
 
                         <input
@@ -370,14 +959,17 @@
                             type="text"
                             minlength="6"
                             maxlength="72"
-                            value="s71234"
-                            autocomplete="off"
+                            placeholder="Defina uma senha exclusiva"
+                            autocomplete="new-password"
                             spellcheck="false"
                             required
                         >
 
                         <small class="field-hint">
-                            Utilize uma senha exclusiva.
+
+                            Utilize uma senha exclusiva
+                            para cada cliente.
+
                         </small>
 
                     </div>
@@ -393,21 +985,26 @@
 
                 </form>
 
-                <!-- NOVO ÁLBUM -->
+                <!-- ==========================
+                     CRIAR COLEÇÃO
+                =========================== -->
 
-                <form id="albumForm"
-                    class="panel admin-card">
+                <form
+                    id="albumForm"
+                    class="panel admin-card"
+                >
 
                     <div class="card-heading">
 
                         <div class="card-icon">
 
-                            <svg fill="none"
+                            <svg
+                                fill="none"
                                 stroke="currentColor"
-                                stroke-width="1.6">
-
+                                stroke-width="1.6"
+                                aria-hidden="true"
+                            >
                                 <use href="#icon-folder"/>
-
                             </svg>
 
                         </div>
@@ -416,7 +1013,7 @@
 
                             <h2>Nova coleção</h2>
 
-                            <p>Organize suas entregas.</p>
+                            <p>Organize suas produções.</p>
 
                         </div>
 
@@ -427,7 +1024,9 @@
                     <div class="field">
 
                         <label for="clients">
+
                             Cliente
+
                         </label>
 
                         <select
@@ -436,8 +1035,14 @@
                             required
                         >
 
-                            <option value="" disabled selected>
+                            <option
+                                value=""
+                                disabled
+                                selected
+                            >
+
                                 Selecione um cliente
+
                             </option>
 
                         </select>
@@ -447,19 +1052,28 @@
                     <div class="field">
 
                         <label for="albumTitle">
+
                             Nome da coleção
+
                         </label>
 
                         <input
                             id="albumTitle"
                             name="title"
                             type="text"
-                            placeholder="Ex.: Ensaio de aniversário"
+                            placeholder="Ex.: Casamento, ensaio ou evento"
                             maxlength="150"
                             required
                         >
 
                     </div>
+
+                    <small class="field-hint">
+
+                        Uma coleção pode reunir fotografias
+                        e vídeos do mesmo projeto.
+
+                    </small>
 
                     <button
                         class="button-primary card-action"
@@ -472,21 +1086,26 @@
 
                 </form>
 
-                <!-- UPLOAD -->
+                <!-- ==========================
+                     ENTREGA DE MÍDIAS
+                =========================== -->
 
-                <form id="uploadForm"
-                    class="panel admin-card">
+                <form
+                    id="uploadForm"
+                    class="panel admin-card"
+                >
 
                     <div class="card-heading">
 
                         <div class="card-icon">
 
-                            <svg fill="none"
+                            <svg
+                                fill="none"
                                 stroke="currentColor"
-                                stroke-width="1.6">
-
+                                stroke-width="1.6"
+                                aria-hidden="true"
+                            >
                                 <use href="#icon-upload"/>
-
                             </svg>
 
                         </div>
@@ -495,7 +1114,7 @@
 
                             <h2>Nova entrega</h2>
 
-                            <p>Disponibilize fotografias.</p>
+                            <p>Disponibilize fotos e vídeos.</p>
 
                         </div>
 
@@ -503,10 +1122,14 @@
 
                     <div class="card-divider"></div>
 
+                    <!-- COLEÇÃO DE DESTINO -->
+
                     <div class="field">
 
                         <label for="albums">
+
                             Coleção de destino
+
                         </label>
 
                         <select
@@ -515,66 +1138,201 @@
                             required
                         >
 
-                            <option value="" disabled selected>
-                                Selecione um álbum
+                            <option
+                                value=""
+                                disabled
+                                selected
+                            >
+
+                                Selecione uma coleção
+
                             </option>
 
                         </select>
 
                     </div>
 
+                    <!-- SELEÇÃO DE MÍDIAS -->
+
                     <div class="field">
 
                         <label for="photos">
-                            Arquivos
+
+                            Arquivos da entrega
+
                         </label>
 
-                        <div class="upload-zone">
+                        <div
+                            class="upload-zone media-upload-zone"
+                            id="uploadZone"
+                        >
 
                             <input
                                 id="photos"
                                 name="photos"
                                 type="file"
-                                accept="image/jpeg,image/png,image/webp"
+                                accept=".jpg,.jpeg,.png,.webp,.mp4,.mov,.webm,image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm"
+                                aria-describedby="uploadFormats"
                                 multiple
                                 required
                             >
 
-                            <div class="upload-content"
-                                aria-hidden="true">
+                            <div
+                                class="upload-content"
+                                aria-hidden="true"
+                            >
 
-                                <svg fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.6">
+                                <div class="media-upload-icons">
 
-                                    <use href="#icon-image"/>
+                                    <svg
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                    >
+                                        <use href="#icon-image"/>
+                                    </svg>
 
-                                </svg>
+                                    <svg
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.6"
+                                    >
+                                        <use href="#icon-video"/>
+                                    </svg>
+
+                                </div>
 
                                 <strong id="uploadLabel">
-                                    Adicionar fotografias
+
+                                    Adicionar mídias
+
                                 </strong>
 
                                 <small id="uploadDescription">
-                                    Selecione seus arquivos
+
+                                    Selecione fotografias e vídeos
+
                                 </small>
 
                             </div>
 
                         </div>
 
-                        <small class="field-hint">
-                            JPG, PNG e WEBP · 50 MB por arquivo
+                        <small
+                            id="uploadFormats"
+                            class="field-hint"
+                        >
+
+                            JPG, PNG, WEBP, MP4, MOV e WEBM.
+                            Limite atual: 50 MB por arquivo.
+
                         </small>
 
                     </div>
+
+                    <!-- RESUMO DA SELEÇÃO -->
+
+                    <div
+                        id="mediaSummary"
+                        class="media-summary"
+                        aria-live="polite"
+                        hidden
+                    >
+
+                        <div class="media-summary-item">
+
+                            <svg
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                aria-hidden="true"
+                            >
+                                <use href="#icon-image"/>
+                            </svg>
+
+                            <div>
+
+                                <strong id="selectedPhotoCount">
+
+                                    0
+
+                                </strong>
+
+                                <small>Fotografias</small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="media-summary-item">
+
+                            <svg
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                aria-hidden="true"
+                            >
+                                <use href="#icon-video"/>
+                            </svg>
+
+                            <div>
+
+                                <strong id="selectedVideoCount">
+
+                                    0
+
+                                </strong>
+
+                                <small>Vídeos</small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="media-summary-item">
+
+                            <svg
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                aria-hidden="true"
+                            >
+                                <use href="#icon-folder"/>
+                            </svg>
+
+                            <div>
+
+                                <strong id="selectedTotalSize">
+
+                                    0 MB
+
+                                </strong>
+
+                                <small>Tamanho total</small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        id="clearMediaSelection"
+                        class="button-secondary"
+                        type="button"
+                        hidden
+                    >
+
+                        Limpar seleção
+
+                    </button>
 
                     <button
                         class="button-primary card-action"
                         type="submit"
                     >
 
-                        Disponibilizar fotografias
+                        Disponibilizar arquivos
 
                     </button>
 
@@ -584,101 +1342,200 @@
 
         </section>
 
-        <!-- GALERIA PRIVADA -->
+        <!-- ==================================
+             GALERIA PRIVADA
+        =================================== -->
 
-        <section id="gallery"
+        <section
+            id="gallery"
             class="gallery-section"
-            hidden>
+            hidden
+        >
 
-            <!-- APRESENTAÇÃO -->
+            <!-- APRESENTAÇÃO COMPACTA -->
 
-            <div class="collection-hero">
+            <div class="s7-compact-hero">
 
-                <div class="collection-decoration"
-                    aria-hidden="true"></div>
+                <div class="compact-brand">
 
-                <div class="collection-intro">
+                    <span
+                        class="compact-brand-dot"
+                        aria-hidden="true"
+                    ></span>
 
-                    <span class="eyebrow">
-                        S7 STUDIO / PRIVATE COLLECTION
-                    </span>
-
-                    <h1 id="galleryTitle">
-                        Meus álbuns
-                    </h1>
-
-                    <p>
-
-                        Momentos únicos.
-                        Histórias que permanecem.
-
-                    </p>
-
-                    <div class="collection-features">
-
-                        <span>
-
-                            <svg fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6">
-
-                                <use href="#icon-shield"/>
-
-                            </svg>
-
-                            Acesso privado
-
-                        </span>
-
-                        <span>
-
-                            <svg fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.6">
-
-                                <use href="#icon-image"/>
-
-                            </svg>
-
-                            Qualidade original
-
-                        </span>
-
-                    </div>
+                    S7 STUDIO / PRIVATE MEDIA GALLERY
 
                 </div>
 
-                <div class="collection-watermark"
-                    aria-hidden="true">
+                <p class="compact-headline">
 
-                    S7.
+                    Momentos únicos.
+                    Histórias que permanecem.
+
+                </p>
+
+                <p class="compact-author">
+
+                    Audiovisual por
+
+                    <strong>Sarah Oliveira</strong>
+
+                </p>
+
+                <!-- CARACTERÍSTICAS -->
+
+                <div class="compact-features">
+
+                    <span class="compact-feature">
+
+                        <svg
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            aria-hidden="true"
+                        >
+                            <use href="#icon-shield"/>
+                        </svg>
+
+                        Acesso privado
+
+                    </span>
+
+                    <span class="compact-feature">
+
+                        <svg
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            aria-hidden="true"
+                        >
+                            <use href="#icon-image"/>
+                        </svg>
+
+                        Fotografias
+
+                    </span>
+
+                    <span class="compact-feature">
+
+                        <svg
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            aria-hidden="true"
+                        >
+                            <use href="#icon-video"/>
+                        </svg>
+
+                        Produções audiovisuais
+
+                    </span>
+
+                    <span class="compact-feature">
+
+                        <svg
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            aria-hidden="true"
+                        >
+                            <use href="#icon-download"/>
+                        </svg>
+
+                        Qualidade original
+
+                    </span>
 
                 </div>
 
             </div>
 
-            <!-- TÍTULO DA COLEÇÃO -->
+            <!-- ==================================
+                 AVISO DE DISPONIBILIDADE
+            =================================== -->
 
-            <div class="collection-toolbar">
+            <aside
+                class="collection-expiration"
+                role="note"
+                aria-labelledby="expirationTitle"
+            >
 
-                <div>
+                <div
+                    class="expiration-icon"
+                    aria-hidden="true"
+                >
 
-                    <span class="eyebrow">
-                        SUA BIBLIOTECA
-                    </span>
-
-                    <h2>Coleções fotográficas</h2>
+                    <svg
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    >
+                        <use href="#icon-clock"/>
+                    </svg>
 
                 </div>
 
-                <div class="collection-view">
+                <div class="expiration-content">
 
-                    <svg fill="none"
+                    <h3 id="expirationTitle">
+
+                        Disponibilidade de 15 dias
+
+                    </h3>
+
+                    <p>
+
+                        Sua coleção possui um prazo de
+                        disponibilidade de
+
+                        <strong>
+                            15 dias após a publicação.
+                        </strong>
+
+                        Faça o download das suas fotos e
+                        vídeos antes do vencimento.
+                        Após esse período, os arquivos
+                        poderão ser excluídos.
+
+                    </p>
+
+                </div>
+
+            </aside>
+
+            <!-- ==================================
+                 BIBLIOTECA DE COLEÇÕES
+            =================================== -->
+
+            <div class="compact-library-toolbar">
+
+                <div>
+
+                    <span class="compact-library-label">
+
+                        SUA BIBLIOTECA
+
+                    </span>
+
+                    <h1 id="galleryTitle">
+
+                        Minhas coleções
+
+                    </h1>
+
+                </div>
+
+                <div class="compact-view">
+
+                    <svg
+                        fill="none"
                         stroke="currentColor"
-                        stroke-width="1.6">
-
-                        <use href="#icon-folder"/>
-
+                        stroke-width="1.6"
+                        aria-hidden="true"
+                    >
+                        <use href="#icon-grid"/>
                     </svg>
 
                     Galeria
@@ -687,7 +1544,11 @@
 
             </div>
 
-            <!-- GALERIA DINÂMICA -->
+            <!--
+                Álbuns, fotografias, vídeos,
+                filtros e visualizadores gerados
+                dinamicamente pelo gallery.js.
+            -->
 
             <div id="albumList"></div>
 
@@ -695,7 +1556,9 @@
 
     </main>
 
-    <!-- RODAPÉ -->
+    <!-- ======================================
+         RODAPÉ
+    ======================================= -->
 
     <footer class="studio-footer">
 
@@ -705,15 +1568,27 @@
 
             <span>Beyond the moment.</span>
 
+            <small class="footer-author">
+
+                Audiovisual por Sarah Oliveira
+
+            </small>
+
         </div>
 
         <div class="footer-info">
 
-            <p>© 2026 S7 Studio.</p>
+            <p>
+
+                © <span id="currentYear">2026</span>
+                S7 Studio.
+
+            </p>
 
             <small>
 
                 Desenvolvido por
+
                 <strong>S7 Systems.</strong>
 
             </small>
@@ -722,61 +1597,298 @@
 
     </footer>
 
+    <!-- ======================================
+         JAVASCRIPT PRINCIPAL
+    ======================================= -->
+
     <script type="module" src="/main.js"></script>
+
+    <!-- ======================================
+         INTERFACE DE SELEÇÃO DE MÍDIAS
+    ======================================= -->
 
     <script>
 
-        const photoInput =
-            document.getElementById('photos');
+        (() => {
 
-        const uploadLabel =
-            document.getElementById('uploadLabel');
+            'use strict';
 
-        const uploadDescription =
-            document.getElementById('uploadDescription');
+            const $ = id =>
+                document.getElementById(id);
 
-        function updateUploadLabel() {
+            const mediaInput = $('photos');
+            const uploadForm = $('uploadForm');
+            const uploadZone = $('uploadZone');
 
-            const files = Array.from(photoInput.files);
+            const uploadLabel = $('uploadLabel');
+            const uploadDescription = $('uploadDescription');
 
-            if (!files.length) {
+            const mediaSummary = $('mediaSummary');
 
-                uploadLabel.textContent =
-                    'Adicionar fotografias';
+            const photoCount = $('selectedPhotoCount');
+            const videoCount = $('selectedVideoCount');
+            const totalSize = $('selectedTotalSize');
 
-                uploadDescription.textContent =
-                    'Selecione seus arquivos';
+            const clearButton = $('clearMediaSelection');
 
-                return;
+            const IMAGE_EXTENSIONS = [
+                'jpg',
+                'jpeg',
+                'png',
+                'webp'
+            ];
+
+            const VIDEO_EXTENSIONS = [
+                'mp4',
+                'mov',
+                'webm'
+            ];
+
+            const MAX_FILE_SIZE =
+                50 * 1024 * 1024;
+
+            // ==================================
+            // FORMATAR TAMANHO
+            // ==================================
+
+            function formatBytes(bytes) {
+
+                if (!bytes) return '0 MB';
+
+                if (bytes >= 1024 ** 3) {
+
+                    return (
+                        bytes / 1024 ** 3
+                    ).toFixed(2) + ' GB';
+
+                }
+
+                if (bytes >= 1024 ** 2) {
+
+                    return (
+                        bytes / 1024 ** 2
+                    ).toFixed(1) + ' MB';
+
+                }
+
+                if (bytes >= 1024) {
+
+                    return (
+                        bytes / 1024
+                    ).toFixed(1) + ' KB';
+
+                }
+
+                return bytes + ' B';
 
             }
 
-            const size = files.reduce(
-                (total, file) => total + file.size,
-                0
+            // ==================================
+            // IDENTIFICAR TIPO DE ARQUIVO
+            // ==================================
+
+            function getExtension(filename) {
+
+                return String(filename || '')
+                    .split('.')
+                    .pop()
+                    .toLowerCase();
+
+            }
+
+            function isImage(file) {
+
+                return IMAGE_EXTENSIONS.includes(
+                    getExtension(file.name)
+                );
+
+            }
+
+            function isVideo(file) {
+
+                return VIDEO_EXTENSIONS.includes(
+                    getExtension(file.name)
+                );
+
+            }
+
+            // ==================================
+            // ATUALIZAR INTERFACE
+            // ==================================
+
+            function updateUploadLabel() {
+
+                const files = Array.from(
+                    mediaInput.files || []
+                );
+
+                mediaInput.setCustomValidity('');
+
+                uploadZone.classList.remove(
+                    'has-files',
+                    'has-error'
+                );
+
+                if (!files.length) {
+
+                    uploadLabel.textContent =
+                        'Adicionar mídias';
+
+                    uploadDescription.textContent =
+                        'Selecione fotografias e vídeos';
+
+                    photoCount.textContent = '0';
+                    videoCount.textContent = '0';
+                    totalSize.textContent = '0 MB';
+
+                    mediaSummary.hidden = true;
+                    clearButton.hidden = true;
+
+                    return;
+
+                }
+
+                const images = files.filter(isImage);
+
+                const videos = files.filter(isVideo);
+
+                const bytes = files.reduce(
+                    (total, file) =>
+                        total + file.size,
+                    0
+                );
+
+                const invalidFiles = files.filter(
+                    file =>
+                        !isImage(file) &&
+                        !isVideo(file)
+                );
+
+                const oversizedFiles = files.filter(
+                    file =>
+                        file.size > MAX_FILE_SIZE
+                );
+
+                const emptyFiles = files.filter(
+                    file => file.size === 0
+                );
+
+                uploadLabel.textContent =
+
+                    files.length === 1
+
+                        ? '1 arquivo selecionado'
+
+                        : `${files.length} arquivos selecionados`;
+
+                uploadDescription.textContent =
+                    formatBytes(bytes);
+
+                photoCount.textContent =
+                    String(images.length);
+
+                videoCount.textContent =
+                    String(videos.length);
+
+                totalSize.textContent =
+                    formatBytes(bytes);
+
+                mediaSummary.hidden = false;
+                clearButton.hidden = false;
+
+                uploadZone.classList.add('has-files');
+
+                let message = '';
+
+                // Validar formatos.
+
+                if (invalidFiles.length) {
+
+                    message =
+                        `${invalidFiles.length} arquivo(s) com formato incompatível.`;
+
+                } else if (oversizedFiles.length) {
+
+                    message =
+                        `${oversizedFiles.length} arquivo(s) acima de 50 MB.`;
+
+                } else if (emptyFiles.length) {
+
+                    message =
+                        `${emptyFiles.length} arquivo(s) vazio(s).`;
+
+                }
+
+                if (message) {
+
+                    uploadDescription.textContent =
+                        message;
+
+                    mediaInput.setCustomValidity(
+                        message
+                    );
+
+                    uploadZone.classList.add(
+                        'has-error'
+                    );
+
+                }
+
+            }
+
+            // ==================================
+            // SELEÇÃO DE ARQUIVOS
+            // ==================================
+
+            mediaInput.addEventListener(
+                'change',
+                updateUploadLabel
             );
 
-            uploadLabel.textContent =
-                files.length === 1
-                    ? '1 fotografia selecionada'
-                    : `${files.length} fotografias selecionadas`;
+            // ==================================
+            // LIMPAR SELEÇÃO
+            // ==================================
 
-            uploadDescription.textContent =
-                `${(size / 1024 / 1024).toFixed(1)} MB`;
+            clearButton.addEventListener(
+                'click',
+                () => {
 
-        }
+                    mediaInput.value = '';
 
-        photoInput.addEventListener(
-            'change',
-            updateUploadLabel
-        );
+                    updateUploadLabel();
 
-        document.getElementById('uploadForm')
-            .addEventListener('reset', () => {
+                }
+            );
 
-                requestAnimationFrame(updateUploadLabel);
+            // ==================================
+            // RESET DO FORMULÁRIO
+            // ==================================
 
-            });
+            uploadForm.addEventListener(
+                'reset',
+                () => {
+
+                    requestAnimationFrame(
+                        updateUploadLabel
+                    );
+
+                }
+            );
+
+            // ==================================
+            // ANO DO RODAPÉ
+            // ==================================
+
+            $('currentYear').textContent =
+                new Date().getFullYear();
+
+            // ==================================
+            // INICIALIZAÇÃO
+            // ==================================
+
+            updateUploadLabel();
+
+        })();
 
     </script>
 
